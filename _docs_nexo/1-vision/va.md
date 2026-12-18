@@ -1,7 +1,7 @@
 ---
 tipo: "vision"
 id: "VA-1"
-version: 0.2
+version: 0.3
 descripcion: "Software comercial de ventas, inventario y administración operativa con extensiones y personalización como identidad"
 naturaleza: "comercial"
 estado: "activo"
@@ -11,54 +11,55 @@ estado: "activo"
 
 ## Qué es
 
-Software comercial de ventas, inventario y administración operativa desarrollado en C++ y QML, diseñado para operar con rapidez en caja, crecer mediante extensiones y adaptarse visualmente a cada operador y comercio.
+Software comercial de ventas, inventario y administración operativa. Su identidad
+se define por tres rasgos: operación rápida en caja, crecimiento mediante
+extensiones y personalización visual del operador.
 
 ## Qué no es
 
-No es un sistema contable, de gestión financiera ni de facturación electrónica certificada ante entes tributarios.
+No es sistema contable, ni de gestión financiera, ni de facturación electrónica
+certificada ante entes tributarios.
 
-## Cómo funciona
+## Propósito
 
-El sistema parte de una base operativa funcional para **Ventas** e **Inventario**, diseñada para iniciar operaciones en el menor tiempo posible. Sobre esta base se integran unidades o módulos extensibles —bajo un enfoque similar al sistema de extensiones de VS Code o los plugins de Obsidian— junto con secciones transversales de **Notificaciones**, **Extensiones** y **Configuración**.
+Iniciar operaciones comerciales en el menor tiempo posible sobre una base
+operativa directa (Ventas e Inventario), extensible y personalizable sin
+comprometer la integridad de los datos.
 
-### Inventario
+## Objetivos específicos
 
-Se gestiona mediante un catálogo de productos con los siguientes campos:
+- Operar caja con rapidez: cobro, devuelta y comprobante.
+- Crecer por extensiones: módulos obligatorios y opcionales sobre el núcleo.
+- Adaptarse al operador y al comercio: apariencia, accesibilidad y datos.
+- Mantener trazabilidad de operaciones: sin eliminación, todo es escritura.
 
-- ID de tabla (interno autoincrementable)
-- ID de producto (opcional)
-- Descripción
-- Marca
-- Peso
-- Precio
+## Principios rectores
 
-### Ventas
+- **Puesta en marcha simplificada:** la base operativa se mantiene enfocada y directa.
+- **Sin eliminación:** toda operación es escritura; anulaciones y actualizaciones incluidas.
+- **Extensiones como identidad:** el núcleo crece por módulos, no por parches.
+- **Personalización como identidad:** la interfaz se adapta al operador y al comercio.
+- **Impresión delegada:** sin controladores propietarios; estilo universal adaptable.
+- **Identificadores independientes:** ID de producto ≠ ID de tabla.
 
-Permite buscar productos por descripción o por ID, conformar el ticket y **cobrar** rápidamente preguntando el monto recibido, calculando la devuelta e imprimiendo el comprobante (opción marcada por defecto y omitible). Incluye además **devoluciones** (con impresión de comprobante), **consultas** e **historial general** con reimpresión sujeta a confirmación.
+## Límites de evolución
 
-### Facturación (extensión obligatoria · unidad de Ventas)
+El producto puede cambiar en implementación, interfaz, estructura de datos,
+módulos y detalles funcionales dentro de estos límites. La visión cambia solo si:
 
-Se integra de forma obligatoria como extensión del ecosistema de Nexo y opera como una **unidad de Ventas** sobre ventas ya realizadas. Permite agregar o completar información adicional de facturación **posterior a la venta** (cliente, NIT/documento, contacto y notas) para no frenar la atención en caja, elegir el **estilo de ticket/factura** (inicialmente **Ticket Universal**) y registrar **anulaciones** sin eliminar registros.
+- el producto deja de ser comercial;
+- deja de tener Ventas e Inventario como base operativa;
+- abandona extensiones o personalización como identidad;
+- se decide un cambio de propósito.
 
-### Configuración (unidad de identidad) y Extensiones
+## Dominios
 
-- **Configuración (`dominio-4`):** La personalización forma parte de la identidad de Nexo. Permite ajustar el **tamaño de fuente** (incluyendo modo accesible de **18 px+** con contenedores adaptativos), aumentar o reducir la **transparencia**, elegir tema claro/oscuro, color de acento y los datos del comercio.
-- **Extensiones (`dominio-5`):** Permite gestionar módulos obligatorios y opcionales sobre el núcleo sin comprometer la integridad de los datos.
-- **Notificaciones (`REQ-3`):** Centraliza confirmaciones y errores de las operaciones de forma no invasiva.
-
-## Reglas generales
-
-- **Identificadores independientes:** El campo ID de producto es distinto al ID del elemento en la tabla, ya que existen productos (como legumbres o venta a granel) cuyo ID de producto es irrelevante.
-- **Puesta en marcha simplificada:** Con el fin de iniciar operaciones en el menor tiempo posible, la base de ventas e inventario se mantiene enfocada y directa.
-- **Sin eliminación:** La operación de eliminación no existe; todo se trata como escritura (incluyendo anulaciones de facturas y actualizaciones de inventario).
-- **Impresión complementaria y universal:** Nexo no integra controladores ni protocolos propietarios de impresoras específicas; delega la impresión al sistema operativo con un estilo de **Ticket Universal** adaptable a rollo térmico de 80 mm e impresoras estándar.
-- **Personalización y accesibilidad:** La interfaz adapta dinámicamente sus contenedores al tamaño de fuente y respalda modos de opacidad sólida y movimiento reducido.
-
-## Dominios relacionados
-
-- [Ventas e Inventario (`dominio-1`)](./dominios/dominio-1-ventas-e-invetario.md)
-- [Sistema visual Liquid Glass (`dominio-2`)](./dominios/dominio-2-desing-software.md)
-- [Facturación — Extensión obligatoria (`dominio-3`)](./dominios/dominio-3-facturacion.md)
-- [Configuración — Unidad de identidad (`dominio-4`)](./dominios/dominio-4-configuracion.md)
+- [Ventas e Inventario (`dominio-1`)](./dominios/dominio-1-ventas-e-inventario.md)
+- [Sistema visual Liquid Glass (`dominio-2`)](./dominios/dominio-2-design-software.md)
+- [Facturación (`dominio-3`)](./dominios/dominio-3-facturacion.md)
+- [Configuración (`dominio-4`)](./dominios/dominio-4-configuracion.md)
 - [Extensiones (`dominio-5`)](./dominios/dominio-5-extensiones.md)
-- [Flujo global (`Framer-0`)](../2-framers/framer-0.md)
+
+## Framer
+
+- [Flujo global (`framer-0`)](../2-framers/framer-0.md)
