@@ -1,3 +1,7 @@
+/**
+ * @file main.cpp
+ * @brief Punto de entrada de Nexo: inicializa la arquitectura en 3 capas (ADR-2), conecta REQ-3 y carga QML.
+ */
 #include "bridge/ConfiguracionController.hpp"
 #include "bridge/ExtensionesModel.hpp"
 #include "bridge/FacturacionController.hpp"
@@ -21,6 +25,12 @@
 #include <QQmlContext>
 #include <QStandardPaths>
 
+/**
+ * @brief Arranca la aplicación Qt/QML, prepara `nexo.db` con `ColaOperaciones` y enlaza todos los controladores.
+ * @param argc Número de argumentos de línea de comandos.
+ * @param argv Arreglo de argumentos de línea de comandos.
+ * @return Código de salida del bucle de eventos de Qt.
+ */
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("nexo"));

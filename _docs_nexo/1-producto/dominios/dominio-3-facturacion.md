@@ -1,8 +1,8 @@
 ---
 tipo: "dominio"
 id: "dominio-3"
-version: 0.4
-descripcion: "Dominio de la extensión obligatoria de Facturación comercial como unidad de Ventas (estilo de ticket universal y soporte de impresoras complementario vía SO)"
+version: 0.5
+descripcion: "Dominio de la extensión obligatoria de Facturación comercial como unidad de Ventas (toda venta queda ligada a su factura se imprima o no el ticket)"
 naturaleza: "extension"
 obligatoria: true
 estado: "activo"
@@ -27,7 +27,7 @@ Dominio de la extensión obligatoria que expresa la emisión, consulta, anulaci�
 
 ### Operaciones soportadas
 
-- **Emisión de factura (`FACTURA-N`):** Directa desde el módulo de Facturación o automática al confirmar un cobro en Ventas cuando la casilla **"Imprimir factura"** está marcada.
+- **Emisión obligatoria ligada a la venta (`FACTURA-N`):** Toda venta confirmada (`VENTA-N`) genera y queda obligatoriamente ligada a su factura (`FACTURA-N`), **se imprima o no el ticket**. La casilla de impresión en caja únicamente controla si el ticket se envía a la impresora o se omite; los datos adicionales del cliente pueden completarse posteriormente desde Facturación.
 - **Consulta visual:** Listado de facturas emitidas con estado (`Emitida` | `Anulada`), cliente, venta origen, estilo, total, fecha y hora.
 - **Anulación de factura (`ANULACION-N`):** Registro de anulación con motivo referenciado a una factura emitida (cambia su estado a `Anulada` sin eliminarla).
 - **Selección de estilo de factura:** Permite escoger el estilo visual del comprobante; inicialmente cuenta con un único estilo (**Ticket Universal · Clásico Nexo**), diseñado para adaptarse tanto a rollo térmico de 80 mm como a impresoras estándar.

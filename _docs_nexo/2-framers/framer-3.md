@@ -1,12 +1,12 @@
 ---
 tipo: "fragmes"
 id: "framer-3"
-version: 0.4
+version: 0.5
 padre: "framer-0"
 dominio: "dominio-3"
 naturaleza: "extension"
 obligatoria: true
-descripcion: "Framer de la extensión obligatoria de Facturación como unidad de Ventas: emisión posterior sobre ventas realizadas, ticket universal e impresión complementaria vía SO."
+descripcion: "Framer de la extensión obligatoria de Facturación como unidad de Ventas: factura obligatoria ligada a cada venta (se imprima o no), enriquecimiento posterior y ticket universal."
 estado: "activo"
 ---
 
@@ -14,7 +14,7 @@ estado: "activo"
 
 ## Hito funcional
 
-**Facturación** se comporta como una **unidad de Ventas** (`dominio-3` / `dominio-5`), accesible desde el menú lateral (`Ctrl+3`) y acoplada al flujo rápido de **Cobrar** en Ventas (`Framer-1`). Trabaja sobre **ventas ya realizadas (`VENTA-N`)**, permitiendo agregar información adicional de facturación **posterior a la venta** sin frenar la caja. A través del **submenú superior** ofrece cuatro vistas enfocadas:
+**Facturación** se comporta como una **unidad de Ventas** (`dominio-3` / `dominio-5`), accesible desde el menú lateral (`Ctrl+3`) y acoplada al flujo rápido de **Cobrar** en Ventas (`Framer-1`). **Toda venta confirmada (`VENTA-N`) queda obligatoriamente ligada a una factura (`FACTURA-N`), independientemente de si se imprime o se omite el ticket**, permitiendo agregar o completar información adicional de facturación **posterior a la venta** sin frenar la caja. A través del **submenú superior** ofrece cuatro vistas enfocadas:
 
 1. **Emitir:** Seleccionar una **venta realizada (`VENTA-N`)**, revisar su detalle de productos/total y agregar información adicional de facturación (cliente, NIT/documento, contacto y notas), con opción de **imprimir realmente** la factura al emitirla.
 2. **Facturas:** Visualizar las facturas registradas (`FACTURA-N`, venta origen, cliente, contacto, estilo, fecha, hora, total y estado `Emitida` / `Anulada`) con acciones rápidas para **Completar datos** posteriores a la venta, **Imprimir** (con menú de confirmación) o **Anular**.
@@ -50,7 +50,7 @@ UC_Listar ..> UC_Anular : <<extend>>
 ## Decisiones y documentos relacionados
 
 - **Framer padre:** [Framer-0 — Flujo global del sistema](./framer-0.md)
-- **Dominio:** [Facturación (Extensión obligatoria)](../1-producto/dominios/facturacion.md)
-- **Extensiones:** [Dominio de Extensiones](../1-producto/dominios/extensiones.md) · [REQ-5](../3-req/req-5-extensiones.md)
+- **Dominio:** [Facturación (Extensión obligatoria)](dominio-3-facturacion.md)
+- **Extensiones:** [Dominio de Extensiones](dominio-5-extensiones.md) · [REQ-5](../3-req/req-5-extensiones.md)
 - **Persistencia y arquitectura:** [ADR-1](../4-adr/adr-1.md) · [ADR-2](../4-adr/adr-2.md)
 - **Notificaciones:** [REQ-3](../3-req/req-3-notificaciones.md)

@@ -1,10 +1,10 @@
 ---
 tipo: "fragmes"
 id: "framer-1"
-version: 0.4
+version: 0.5
 padre: "framer-0"
 dominio: "dominio-1"
-descripcion: "Framer del módulo de Ventas: operaciones comerciales, cobro con devuelta, impresión real en venta/devolución/historial y retroalimentación."
+descripcion: "Framer del módulo de Ventas: cobro con devuelta, factura obligatoria por venta, impresión real en venta/devolución/historial y retroalimentación."
 estado: "exploracion"
 ---
 
@@ -16,7 +16,7 @@ El **módulo de Ventas** es la pantalla principal (*home*) de Nexo. A través de
 
 1. **Venta:**
    - **Búsqueda y selección de productos:** Buscar por descripción o ID y conformar el detalle del ticket.
-   - **Cobrar:** Al pulsar **Cobrar** se abre un panel de cobro que pregunta **cuánto se recibió**, calcula automáticamente **cuánto hay de devuelta** y ofrece la casilla **"Imprimir factura"** **marcada por defecto** (permitiendo desmarcarla para omitir la impresión). Al confirmar el pago con la casilla marcada, **imprime realmente** el comprobante/factura y emite el registro en la extensión obligatoria de Facturación.
+   - **Cobrar:** Al pulsar **Cobrar** se abre un panel de cobro que pregunta **cuánto se recibió**, calcula automáticamente **cuánto hay de devuelta** y ofrece la casilla **"Imprimir factura"** **marcada por defecto** (permitiendo desmarcarla para omitir la impresión). Al confirmar el pago, **siempre** se registra la venta (`VENTA-N`) obligatoriamente ligada a su factura (`FACTURA-N`) —se imprima o no el ticket—; si la casilla está marcada, además **imprime realmente** el comprobante.
    - **Registro:** Al confirmar el cobro se encola y registra la venta en `ColaOperaciones` y en el Registro General de Operaciones.
 2. **Devolución:** Indicar la venta de origen, seleccionar los productos devueltos, confirmar la devolución e **imprimir realmente** el comprobante de devolución (con opción de omitir marcada por defecto).
 3. **Consulta:** Buscar productos por descripción o ID y registrar la consulta realizada.
@@ -100,7 +100,7 @@ end
 ## Decisiones y documentos relacionados
 
 - **Framer padre:** [Framer-0 — Flujo global del sistema](./framer-0.md)
-- **Dominio:** [Ventas e Inventario](../1-producto/dominios/ventas-e-invetario.md)
+- **Dominio:** [Ventas e Inventario](dominio-1-ventas-e-invetario.md)
 - **Persistencia y escritura:** [ADR-1](../4-adr/adr-1.md)
 - **Arquitectura técnica:** [ADR-2](../4-adr/adr-2.md)
 - **Notificaciones:** [REQ-3 — Sección de Notificaciones](../3-req/req-3-notificaciones.md)

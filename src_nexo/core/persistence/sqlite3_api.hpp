@@ -1,3 +1,7 @@
+/**
+ * @file sqlite3_api.hpp
+ * @brief Declaraciones mínimas de la API C de SQLite 3 usadas por la capa de persistencia (ADR-1).
+ */
 #pragma once
 
 #include <cstdint>
@@ -7,12 +11,12 @@ extern "C" {
 struct sqlite3;
 struct sqlite3_stmt;
 
-constexpr int SQLITE_OK = 0;
-constexpr int SQLITE_ROW = 100;
-constexpr int SQLITE_DONE = 101;
-constexpr int SQLITE_OPEN_READWRITE = 0x00000002;
-constexpr int SQLITE_OPEN_CREATE = 0x00000004;
-constexpr int SQLITE_OPEN_FULLMUTEX = 0x00010000;
+constexpr int SQLITE_OK = 0;                ///< Código de éxito de SQLite.
+constexpr int SQLITE_ROW = 100;             ///< `sqlite3_step()` obtuvo una fila de resultado.
+constexpr int SQLITE_DONE = 101;            ///< `sqlite3_step()` finalizó la ejecución de la sentencia.
+constexpr int SQLITE_OPEN_READWRITE = 0x00000002; ///< Abrir base de datos en modo lectura/escritura.
+constexpr int SQLITE_OPEN_CREATE = 0x00000004;    ///< Crear el archivo de base de datos si no existe.
+constexpr int SQLITE_OPEN_FULLMUTEX = 0x00010000; ///< Modo serializado thread-safe de SQLite.
 
 using sqlite3_destructor_type = void (*)(void*);
 #define SQLITE_TRANSIENT ((sqlite3_destructor_type)-1)
@@ -39,6 +43,6 @@ int sqlite3_column_type(sqlite3_stmt* pStmt, int iCol);
 
 int64_t sqlite3_last_insert_rowid(sqlite3* db);
 
-constexpr int SQLITE_NULL = 5;
+constexpr int SQLITE_NULL = 5; ///< Tipo de columna nulo en SQLite.
 
 } // extern "C"

@@ -75,7 +75,7 @@ end
 
 - **Framer padre:** [Framer-0 — Flujo global del sistema](./framer-0.md)
 - **Visión del producto:** [VA-1 — Nexo](va.md)
-- **Dominio:** [Ventas e Inventario](../1-producto/dominios/ventas-e-invetario.md)
+- **Dominio:** [Ventas e Inventario](dominio-1-ventas-e-invetario.md)
 - **Persistencia y escritura:** [ADR-1](../4-adr/adr-1.md)
 - **Arquitectura técnica:** [ADR-2](../4-adr/adr-2.md)
 - **Notificaciones:** [REQ-3 — Sección de Notificaciones](../3-req/req-3-notificaciones.md)

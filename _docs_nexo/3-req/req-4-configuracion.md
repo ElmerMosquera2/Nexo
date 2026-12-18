@@ -13,7 +13,7 @@ estado: "borrador"
 
 ## Contexto y objetivo
 
-Nexo incorpora ajustes visuales y de accesibilidad definidos en `dominio-2` ([Especificaciones de diseño](../../desing-software.md)) —tema claro/oscuro/sistema, presets de color de acento, **Reducir transparencia** y **Reducir movimiento**—, además de parámetros generales del comercio y diagnóstico básico de la base de datos SQLite (`ADR-1`).
+Nexo incorpora ajustes visuales y de accesibilidad definidos en `dominio-2` ([Especificaciones de diseño](dominio-2-desing-software.md)) —tema claro/oscuro/sistema, presets de color de acento, **Reducir transparencia** y **Reducir movimiento**—, además de parámetros generales del comercio y diagnóstico básico de la base de datos SQLite (`ADR-1`).
 
 Este requerimiento define una **Sección de Configuración** dedicada, accesible desde la navegación lateral (`Ctrl+,`), que centraliza todas las preferencias del usuario y del entorno operativo.
 

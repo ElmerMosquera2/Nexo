@@ -256,18 +256,23 @@ ApplicationWindow {
         }
     }
 
-    // Al confirmarse venta o devolución: imprime realmente y emite factura si estaba marcado
+    // Al confirmarse venta o devolución: toda venta genera su factura obligatoria (se imprima o no el ticket)
     Connections {
         target: ventasController
         function onOperacionConfirmada(idOperacion) {
-            if (idOperacion.startsWith("VENTA-") && window.facturaPendienteImprimir) {
+            if (idOperacion.startsWith("VENTA-")) {
                 const itemsSnap = window.itemsPendientesFactura
                 const extrasSnap = window.extrasPendientesImpresion
+                const debeImprimir = window.facturaPendienteImprimir
                 window.facturaPendienteImprimir = false
                 window.itemsPendientesFactura = []
                 window.extrasPendientesImpresion = ({})
-                impresionController.imprimirOperacion(idOperacion, extrasSnap)
-                facturacionController.emitirDesdeVenta(idOperacion, itemsSnap)
+                if (itemsSnap && itemsSnap.length > 0) {
+                    facturacionController.emitirDesdeVenta(idOperacion, itemsSnap)
+                }
+                if (debeImprimir) {
+                    impresionController.imprimirOperacion(idOperacion, extrasSnap)
+                }
             } else if (idOperacion.startsWith("DEVOLUCION-") && window.devolucionPendienteImprimir) {
                 window.devolucionPendienteImprimir = false
                 impresionController.imprimirOperacion(idOperacion, {})
@@ -801,12 +806,12 @@ ApplicationWindow {
         backdrop: backdropContainer
         onCobroConfirmado: function(montoRecibido, devuelta, imprimirFactura) {
             window.facturaPendienteImprimir = imprimirFactura
-            window.itemsPendientesFactura = imprimirFactura ? ventasController.items : []
+            window.itemsPendientesFactura = ventasController.items
             window.extrasPendientesImpresion = { "montoRecibido": montoRecibido, "devuelta": devuelta }
             ventasController.confirmarVenta()
             const notaFactura = imprimirFactura
-                                ? qsTr("Imprimiendo factura")
-                                : qsTr("Impresión omitida")
+                                ? qsTr("Imprimiendo ticket")
+                                : qsTr("Ticket omitido · Factura registrada")
             toast.mostrar(qsTr("Devuelta: ") + Theme.formatoCOP(devuelta) + " · " + notaFactura)
         }
     }
