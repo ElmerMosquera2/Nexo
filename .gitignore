@@ -1,1 +1,44 @@
-.obsidian
+# Obsidian
+.obsidian/
+
+# Directorios de compilación (CMake / Ninja / Qt)
+build/
+cmake-build-*/
+out/
+
+# Artefactos de compilación C++ / Qt / QML
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.qmlc
+*.jsc
+*.aotstats
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+*_autogen/
+
+# Bases de datos SQLite locales y salidas de impresión de prueba
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+impresiones/
+
+# Editores e IDEs
+.vscode/
+.idea/
+.qtcreator/
+*.user
+*.swp
+*.swo
+*~
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
