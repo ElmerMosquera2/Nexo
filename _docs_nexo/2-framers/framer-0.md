@@ -1,93 +1,86 @@
 ---
 tipo: "fragmes"
 id: "framer-0"
-version: 0.1
+version: 0.2
 descripcion: "Framer global del sistema: flujo inicial, navegación y gestión de operaciones."
 estado: "exploracion"
 ---
-
 ## Hito funcional
 
-Al iniciar la aplicación se carga el **módulo de Ventas** como pantalla principal (*home*). El menú principal ofrece dos opciones: **Ventas** e **Inventario**. Cada submódulo gestiona sus propias operaciones relacionadas.
+Al iniciar la aplicación se carga el módulo de **Ventas** como pantalla principal (*home*). La navegación se organiza mediante un menú lateral con los módulos principales del núcleo (**Ventas** e **Inventario**), secciones transversales en la parte inferior (**Notificaciones**, **Extensiones** y **Configuración**) y un submenú superior contextual con las operaciones o vistas propias de cada sección.
+
+Para mantener un flujo operativo continuo, el sistema incorpora una **Sección de Notificaciones (REQ-3)** que centraliza confirmaciones y errores de las operaciones sin interrumpir al usuario con alertas invasivas tras cada acción.
 
 > **Nota de exploración futura (usabilidad):** Se prevé incorporar un mecanismo para deducir o seleccionar rápidamente la operación a partir de un estado por defecto, explorando comandos tipo Vim para modos visual e inserción.
 
-### Diagrama de casos de uso (PlantUML)
+### Framers por sección
+
+- **Framer-1 — Módulo de Ventas:** Casos de uso y secuencia funcional de ventas, devoluciones, consultas e historial.
+- **Framer-2 — Módulo de Inventario:** Casos de uso y secuencia funcional de catálogo, ingresos y actualizaciones.
+- **Framer-3 — Extensión de Facturación *(propuesta, no desarrollable aún)*:** Referencia conceptual para la futura extensión de facturación (`REQ-5`), fuera del núcleo inicial.
+
+### Secciones transversales
+
+- **Sección de Notificaciones (`REQ-3`):**
+  - **Propósito:** Evitar alertas emergentes o mensajes invasivos después de cada operación ejecutada en Ventas o Inventario.
+  - **Funcionamiento:** Las **confirmaciones** se acumulan de forma silenciosa con un indicador discreto; los **errores** destacan visualmente el indicador en el menú lateral para advertir al operador sin bloquear su flujo de trabajo.
+- **Sección de Configuración (`REQ-4`):**
+  - **Propósito:** Centralizar apariencia y accesibilidad (tema, color de acento, *Reducir transparencia*, *Reducir movimiento*), datos generales del comercio e información de la base de datos SQLite.
+- **Sección de Extensiones (`REQ-5`):**
+  - **Propósito:** Descubrir, inspeccionar y activar/desactivar módulos y complementos extensibles sobre el núcleo de Nexo (como la futura extensión de Facturación) sin comprometer la integridad de `ADR-1`.
+
+### Diagrama de flujo general (PlantUML)
 
 ```plantuml
 @startuml
-left to right direction
-actor Usuario
+start
+:Iniciar aplicación Nexo;
+:Cargar pantalla principal (Home: Ventas);
 
-rectangle "Nexo" {
-  usecase "Iniciar aplicación (Home: Ventas)" as UC_Inicio
-  usecase "Navegar por menú (Ventas / Inventario)" as UC_Menu
+repeat
+  :Seleccionar sección en menú lateral;
+  if (Ventas) then
+    :Operar en Módulo de Ventas\n[Framer-1];
+    if (¿Operación registrable?\nVenta | Devolución | Consulta) then (Sí)
+      :Encolar operación y anotar en Registro General;
+      :Enviar confirmación o error a Notificaciones;
+    else (No: Historial)
+      :Consultar vista de Historial;
+    endif
+  elseif (Inventario) then
+    :Operar en Módulo de Inventario\n[Framer-2];
+    if (¿Operación registrable?\nIngreso | Actualización) then (Sí)
+      :Encolar operación y anotar en Registro General;
+      :Enviar confirmación o error a Notificaciones;
+    else (No: Catálogo)
+      :Consultar vista de Catálogo;
+    endif
+  elseif (Notificaciones) then
+    :Revisar Sección de Notificaciones\n[REQ-3];
+  elseif (Extensiones) then
+    :Gestionar Extensiones\n[REQ-5];
+  elseif (Configuración) then
+    :Ajustar Configuración\n[REQ-4];
+  endif
+repeat while (¿Continuar operando?) is (Sí)
 
-  package "Módulo Ventas" {
-    usecase "Buscar producto (descripción o ID)" as UC_Buscar
-    usecase "Registrar venta" as UC_Venta
-    usecase "Registrar devolución" as UC_Devolucion
-    usecase "Realizar consulta" as UC_Consulta
-  }
-
-  package "Módulo Inventario" {
-    usecase "Registrar ingreso" as UC_Ingreso
-    usecase "Registrar actualización" as UC_Actualizacion
-  }
-}
-
-Usuario --> UC_Inicio
-Usuario --> UC_Menu
-
-UC_Menu --> UC_Buscar
-UC_Menu --> UC_Venta
-UC_Menu --> UC_Devolucion
-UC_Menu --> UC_Consulta
-UC_Menu --> UC_Ingreso
-UC_Menu --> UC_Actualizacion
-@enduml
-
-```
-
-### Diagrama de secuencia (PlantUML)
-
-```plantuml
-@startuml
-actor Usuario
-participant "Aplicación (Home)" as App
-participant "Módulo Ventas" as Ventas
-participant "Módulo Inventario" as Inventario
-participant "Registro General\nde Operaciones" as RegGen
-
-Usuario -> App : Inicia aplicación
-App -> Ventas : Carga como pantalla principal (Home)
-
-alt Operación en Ventas
-  Usuario -> Ventas : Busca producto (descripción o ID)
-  Usuario -> Ventas : Ejecuta operación (venta / devolución / consulta)
-  Ventas -> Ventas : Registra en tabla de la operación\n(ID con prefijo, fecha, hora, productos)
-  Ventas -> RegGen : Registra entrada\n(ID operación, tipo, fecha, hora)
-else Cambio a Inventario desde menú
-  Usuario -> App : Selecciona "Inventario" en el menú
-  App -> Inventario : Abre submódulo de Inventario
-  Usuario -> Inventario : Ejecuta operación (ingreso / actualización)
-  Inventario -> RegGen : Registra entrada\n(ID operación, tipo, fecha, hora)
-end
+stop
 @enduml
 
 ```
 
 ## Árbol de decisiones y unidades de trabajo asociadas
 
-- **ADR-1:** Persistencia y control de escritura de operaciones (SQLite en archivo único con cola de escritura).
-  - Decidir el formato de los archivos *(resuelto: SQLite en modo seguro con WAL, `synchronous = FULL` y `foreign_keys = ON`)*.
-  - Decidir la cantidad de archivos *(resuelto: 1 archivo único)*.
-  - Definir el mecanismo de escritura *(resuelto: sistema de cola de escritura; prohibida la escritura directa)*.
-  - Definir cómo se relacionarán los datos almacenados (tablas por operación de ventas, tabla de inventario y tabla de registro general de operaciones).
-  - REQ-1: *Por definir.*
-- **ADR-2:** Estructura y diseño del código C++/QML (arquitectura en 3 capas con composición, modelos Qt y cola de comandos).
-  - Definir los componentes principales y complementarios *(resuelto: Núcleo C++, Puente Qt/QML y Vistas QML)*.
-  - Establecer sus atributos, operaciones y relaciones *(resuelto: UML de clases y estructuras)*.
-  - Seleccionar las estructuras de datos dinámicas *(resuelto: `std::deque`, `std::vector`, `std::unordered_map`, `std::variant`)*.
-  - Definir las responsabilidades de cada componente *(resuelto: separación estricta sin escritura directa a SQLite)*.
-  - REQ-2: Crear las definiciones de estructuras y clases en C++ según el UML de ADR-2.
+- **ADR-1:** Persistencia y control de escritura de operaciones.
+    
+    - **REQ-1:** Implementación de la persistencia y mecanismo de escritura según ADR-1.
+        
+- **ADR-2:** Estructura y diseño técnico de la aplicación.
+    
+    - **REQ-2:** Definición de componentes y estructuras según ADR-2.
+        
+    - **REQ-3:** Sección de notificaciones no invasiva para confirmaciones y errores de operaciones.
+
+    - **REQ-4:** Sección de configuración (apariencia, accesibilidad, datos del comercio y estado del sistema).
+
+    - **REQ-5:** Sección de extensiones para gestión de módulos y complementos extensibles.

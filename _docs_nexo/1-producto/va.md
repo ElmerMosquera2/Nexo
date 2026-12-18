@@ -35,6 +35,8 @@ Se gestiona mediante una tabla de productos con los siguientes campos:
 
 Permite buscar productos por descripción o por ID a través de un campo de texto.
 
+> **Extensiones futuras:** Capacidades adicionales como **Facturación** se conciben como extensiones sobre la base operativa (no forman parte del núcleo inicial ni están habilitadas para desarrollo aún).
+
 ## Reglas generales
 
 - **Identificadores independientes:** El campo ID de producto es distinto al ID del elemento en la tabla, ya que existen productos (como legumbres) cuyo ID de producto es irrelevante.
