@@ -12,7 +12,9 @@ enum class TipoOperacion {
     Devolucion,
     Consulta,
     Ingreso,
-    Actualizacion
+    Actualizacion,
+    Factura,
+    Anulacion
 };
 
 struct Producto {
@@ -64,13 +66,88 @@ struct OperacionActualizacion {
     Producto producto;
 };
 
+struct DetalleItemDocumento {
+    int idTablaProducto = 0;
+    std::string descripcion;
+    double cantidad = 0.0;
+    double precioUnitario = 0.0;
+};
+
+struct VentaResumen {
+    std::string idOperacion;
+    std::string fecha;
+    std::string hora;
+    double total = 0.0;
+    std::vector<DetalleItemDocumento> items;
+};
+
+struct DocumentoImprimible {
+    std::string idOperacion;
+    std::string tipo;
+    std::string fecha;
+    std::string hora;
+    std::string idOrigen;
+    std::string clienteNombre;
+    std::string clienteDocumento;
+    std::string clienteContacto;
+    std::string notas;
+    std::string estilo;
+    std::string estado;
+    double total = 0.0;
+    std::vector<DetalleItemDocumento> items;
+};
+
+struct FacturaResumen {
+    std::string idOperacion;
+    std::string idVentaOrigen;
+    std::string clienteNombre;
+    std::string clienteDocumento;
+    std::string clienteContacto;
+    std::string notas;
+    std::string estilo;
+    double total = 0.0;
+    std::string estado; // "Emitida" | "Anulada"
+    std::string fecha;
+    std::string hora;
+};
+
+struct OperacionFactura {
+    OperacionBase base;
+    std::string idVentaOrigen;
+    std::string clienteNombre;
+    std::string clienteDocumento;
+    std::string clienteContacto;
+    std::string notas;
+    std::string estilo;
+    std::vector<ItemOperacion> items;
+};
+
+struct OperacionCompletarFactura {
+    OperacionBase base;
+    std::string idFactura;
+    std::string clienteNombre;
+    std::string clienteDocumento;
+    std::string clienteContacto;
+    std::string notas;
+    std::string estilo;
+};
+
+struct OperacionAnulacion {
+    OperacionBase base;
+    std::string idFacturaOrigen;
+    std::string motivo;
+};
+
 struct ComandoOperacion {
     std::variant<
         OperacionVenta,
         OperacionDevolucion,
         OperacionConsulta,
         OperacionIngreso,
-        OperacionActualizacion
+        OperacionActualizacion,
+        OperacionFactura,
+        OperacionCompletarFactura,
+        OperacionAnulacion
     > payload;
 };
 

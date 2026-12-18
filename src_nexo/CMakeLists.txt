@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Threads REQUIRED)
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Test)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 PrintSupport Test)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -28,6 +28,8 @@ add_library(nexo_core STATIC
     core/ModuloVentas.cpp
     core/ModuloInventario.hpp
     core/ModuloInventario.cpp
+    core/ModuloFacturacion.hpp
+    core/ModuloFacturacion.cpp
 )
 target_include_directories(nexo_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(nexo_core PUBLIC ${SQLITE3_LIB} Threads::Threads)
@@ -43,13 +45,19 @@ add_library(nexo_bridge STATIC
     bridge/ConfiguracionController.cpp
     bridge/ExtensionesModel.hpp
     bridge/ExtensionesModel.cpp
+    bridge/FacturasModel.hpp
+    bridge/FacturasModel.cpp
+    bridge/FacturacionController.hpp
+    bridge/FacturacionController.cpp
+    bridge/ImpresionController.hpp
+    bridge/ImpresionController.cpp
     bridge/VentasController.hpp
     bridge/VentasController.cpp
     bridge/InventarioController.hpp
     bridge/InventarioController.cpp
 )
 target_include_directories(nexo_bridge PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(nexo_bridge PUBLIC nexo_core Qt6::Quick)
+target_link_libraries(nexo_bridge PUBLIC nexo_core Qt6::Quick Qt6::PrintSupport)
 
 qt_add_executable(appnexo
     main.cpp
@@ -98,6 +106,10 @@ set_source_files_properties(
     PROPERTIES QT_RESOURCE_ALIAS CobrarVentaDialog.qml
 )
 set_source_files_properties(
+    qml/ConfirmarImpresionDialog.qml
+    PROPERTIES QT_RESOURCE_ALIAS ConfirmarImpresionDialog.qml
+)
+set_source_files_properties(
     qml/VentasView.qml
     PROPERTIES QT_RESOURCE_ALIAS VentasView.qml
 )
@@ -117,6 +129,10 @@ set_source_files_properties(
     qml/ExtensionesView.qml
     PROPERTIES QT_RESOURCE_ALIAS ExtensionesView.qml
 )
+set_source_files_properties(
+    qml/FacturacionView.qml
+    PROPERTIES QT_RESOURCE_ALIAS FacturacionView.qml
+)
 
 qt_add_qml_module(appnexo
     URI nexo
@@ -132,8 +148,10 @@ qt_add_qml_module(appnexo
         qml/CommandPalette.qml
         qml/NexoToast.qml
         qml/CobrarVentaDialog.qml
+        qml/ConfirmarImpresionDialog.qml
         qml/VentasView.qml
         qml/InventarioView.qml
+        qml/FacturacionView.qml
         qml/NotificacionesView.qml
         qml/ConfiguracionView.qml
         qml/ExtensionesView.qml

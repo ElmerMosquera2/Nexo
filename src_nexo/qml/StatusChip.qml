@@ -7,8 +7,8 @@ Rectangle {
     // "neutral" | "success" | "warning" | "error" | "accent"
     property string tone: "neutral"
 
-    implicitWidth: label.implicitWidth + 18
-    implicitHeight: Math.max(22, label.implicitHeight + 4)
+    implicitWidth: label.implicitWidth + 20
+    implicitHeight: Math.max(22, label.implicitHeight + 8)
     radius: height / 2
 
     color: {
@@ -23,7 +23,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: chip.text
-        font.pixelSize: Theme.fs(12)
+        font.pixelSize: Theme.fs12
         font.weight: Font.Medium
         font.features: ({ "tnum": 1 })
         color: {

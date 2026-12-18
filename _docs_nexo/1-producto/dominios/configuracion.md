@@ -1,7 +1,7 @@
 ---
 tipo: "dominio"
 id: "dominio-4"
-version: 0.1
+version: 0.2
 descripcion: "Dominio de Configuración: personalización como unidad de identidad de Nexo"
 estado: "delimitacion" # activo
 ---
@@ -23,8 +23,9 @@ Aunque en sus primeras versiones el conjunto de controles sea conciso, este domi
 
 ## Capacidades iniciales
 
-1. **Legibilidad y tipografía:**
-   - Ajuste gradual del **tamaño de la fuente** (escala tipográfica global respetando el mínimo legible de `11 px` de `dominio-2`).
+1. **Legibilidad y tipografía (accesibilidad visual):**
+   - Ajuste gradual del **tamaño de la fuente base** desde `11 px` hasta al menos `18 px–20 px` (tomando **18 px** —referencia Arial 18— como preset accesible de primer nivel para operadores con dificultad visual).
+   - **Contenedores adaptativos:** Al aumentar la fuente, la barra lateral, barra superior, pestañas segmentadas, filas, botones y campos deben crecer dinámicamente con el texto para que ninguna opción quede cortada ni oculta.
 2. **Material y transparencia:**
    - Control para **aumentar o reducir la transparencia** del material Liquid Glass de forma gradual.
    - Respaldo de accesibilidad para **Reducir transparencia** (superficies sólidas `solid`) y **Reducir movimiento**.

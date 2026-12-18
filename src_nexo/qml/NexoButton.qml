@@ -9,8 +9,8 @@ Button {
 
     readonly property bool esCirculo: variant === "circle"
 
-    implicitWidth: esCirculo ? 32 : Math.max(32, contentItem.implicitWidth + leftPadding + rightPadding)
-    implicitHeight: esCirculo ? 32 : (variant === "row" || variant === "rowAccent" ? 32 : 34)
+    implicitHeight: esCirculo ? Math.max(32, Theme.fs16 + 16) : Math.max(34, contentItem.implicitHeight + 14)
+    implicitWidth: esCirculo ? implicitHeight : Math.max(implicitHeight, contentItem.implicitWidth + leftPadding + rightPadding)
     leftPadding: esCirculo ? 0 : (variant === "row" || variant === "rowAccent" ? 12 : 16)
     rightPadding: esCirculo ? 0 : (variant === "row" || variant === "rowAccent" ? 12 : 16)
     topPadding: 0
@@ -38,7 +38,7 @@ Button {
 
     contentItem: Text {
         text: control.text
-        font.pixelSize: control.esCirculo ? Theme.fs(16) : (control.variant === "row" || control.variant === "rowAccent" ? Theme.fs(12) : Theme.fs(13))
+        font.pixelSize: control.esCirculo ? Theme.fs16 : (control.variant === "row" || control.variant === "rowAccent" ? Theme.fs12 : Theme.fs13)
         font.weight: Font.Medium
         font.features: ({ "tnum": 1 })
         color: {

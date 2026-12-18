@@ -1,7 +1,7 @@
 ---
 tipo: "dominio"
 id: "dominio-2"
-version: 0.1
+version: 0.3
 descripcion: "Sistema visual y especificaciones de diseño (Liquid Glass / QML)"
 estado: "delimitacion" # activo
 ---
@@ -68,7 +68,7 @@ En QML: `Qt.lighter(base, 1.14)` como aproximación visual en oscuro (multiplica
 - **Familia:** `-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif`. En QML, `Qt.application.font` más Inter como respaldo (carga con `FontLoader`). No enlazar SF desde un CDN: no está licenciada para eso.
 - **Pesos permitidos:** 400, 500, 600. Nada de pesos finos o ligeros.
 - **Mayúsculas:** frases con mayúscula inicial. No usar etiquetas en mayúsculas sostenidas con espaciado.
-- **Mínimo legible:** 11 px (incluso al ajustar la escala de tamaño de fuente desde Configuración `dominio-4`).
+- **Mínimo legible:** 11 px (incluso al ajustar la escala de tamaño de fuente desde Configuración `dominio-4`, que soporta hasta **18 px–20 px** de fuente base accesible con contenedores elásticos que crecen sin truncar opciones).
 - **Cifras:** `tabular-nums` en totales, precios y contadores.
 
 | Rol | Tamaño | Peso | Notas |
@@ -149,7 +149,7 @@ Se activa el fondo `solid` (sin desenfoque) en tres casos:
 ### Barra lateral (vidrio)
 - Identidad: logo de 28 × 28 (radio 8, fondo acento, "N" blanca) + "Nexo" en 17/600.
 - Filas de 10 de radio con ícono de 18 px (trazo 1,7), título 13/500 y subtítulo 11 en `lab2`. **Todas las filas llevan ícono**: si una lo tiene, todas lo tienen.
-- Módulos principales arriba (**Ventas**, **Inventario**) y secciones transversales ancladas en la parte inferior: **Notificaciones (REQ-3)** con contador (*badge*) de elementos no leídos, **Extensiones (REQ-5)** y **Configuración (REQ-4)**.
+- Módulos principales arriba (**Ventas**, **Inventario**, **Facturación** como extensión obligatoria) y secciones transversales ancladas en la parte inferior: **Notificaciones (REQ-3)** con contador (*badge*) de elementos no leídos, **Extensiones (REQ-5)** y **Configuración (REQ-4)**.
 - Fila activa: fondo de selección (acento al 16 %), ícono en acento. Sin chevrones.
 - Hover: `fill`. Presionado: escala 0,97.
 
@@ -222,9 +222,9 @@ Ninguna curva es especificación oficial de Apple; son valores elegidos. El movi
 
 | Atajo | Acción |
 |---|---|
-| `Ctrl+1` / `Ctrl+2` | Ir a Ventas o Inventario |
-| `Ctrl+3` | Ir a Notificaciones (REQ-3) |
-| `Ctrl+4` | Ir a Extensiones (REQ-5) |
+| `Ctrl+1` / `Ctrl+2` / `Ctrl+3` | Ir a Ventas, Inventario o Facturación |
+| `Ctrl+4` | Ir a Notificaciones (REQ-3) |
+| `Ctrl+5` | Ir a Extensiones (REQ-5) |
 | `Ctrl+,` | Ir a Configuración (REQ-4) |
 | `Alt+1…4` | Cambiar de pestaña en el módulo activo |
 | `Ctrl+K` | Abrir la paleta de comandos |

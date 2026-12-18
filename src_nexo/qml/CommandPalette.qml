@@ -64,11 +64,12 @@ Item {
         }
     }
 
-    // Tarjeta de vidrio de radio 20, ancho 500, centrada al 14 % de altura (sección 6)
+    // Tarjeta de vidrio de radio 20, centrada al 14 % de altura (adaptable a fuente)
     Item {
         id: paletteBox
-        width: Math.min(500, root.width - 32)
-        height: Math.min(440, root.height * 0.72, 64 + Math.max(54, Math.min(accionesFiltradas.length, 8) * 44) + 20)
+        readonly property int rowHeightEst: Math.max(44, Theme.fs13 + Theme.fs11 + 22)
+        width: Math.min(Math.round(500 * Math.max(1.0, Theme.escalaFuente * 0.90)), root.width - 32)
+        height: Math.min(Math.round(root.height * 0.76), Math.max(64, Theme.fs16 + 44) + Math.max(60, Math.min(accionesFiltradas.length, 8) * rowHeightEst) + 24)
         x: Math.round((root.width - width) / 2)
         y: Math.round(root.height * 0.14)
 
@@ -154,7 +155,7 @@ Item {
                         readonly property bool seleccionada: root.indiceSeleccionado === index
 
                         width: ListView.view.width
-                        height: 42
+                        height: Math.max(42, cmdRowInner.implicitHeight + 14)
 
                         Accessible.role: Accessible.MenuItem
                         Accessible.name: modelData.titulo
@@ -168,6 +169,7 @@ Item {
                         }
 
                         RowLayout {
+                            id: cmdRowInner
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             anchors.rightMargin: 12
@@ -179,7 +181,7 @@ Item {
 
                                 Text {
                                     text: cmdRow.modelData.titulo
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fs13
                                     font.weight: Font.Medium
                                     color: cmdRow.seleccionada ? Theme.accent : Theme.lab
                                     elide: Text.ElideRight
@@ -189,7 +191,7 @@ Item {
                                 Text {
                                     visible: (cmdRow.modelData.subtitulo || "").length > 0
                                     text: cmdRow.modelData.subtitulo || ""
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fs11
                                     font.weight: Font.Normal
                                     color: Theme.lab2
                                     elide: Text.ElideRight
@@ -200,7 +202,7 @@ Item {
                             Text {
                                 visible: (cmdRow.modelData.atajo || "").length > 0
                                 text: cmdRow.modelData.atajo || ""
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs11
                                 font.weight: Font.Medium
                                 color: Theme.lab2
                             }
@@ -224,7 +226,7 @@ Item {
                     anchors.centerIn: parent
                     visible: root.accionesFiltradas.length === 0
                     text: qsTr("No hay comandos que coincidan.")
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fs13
                     color: Theme.lab2
                 }
             }

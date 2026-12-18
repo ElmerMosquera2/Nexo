@@ -1,13 +1,13 @@
 ---
 tipo: "fragmes"
 id: "framer-0"
-version: 0.2
+version: 0.3
 descripcion: "Framer global del sistema: flujo inicial, navegación y gestión de operaciones."
 estado: "exploracion"
 ---
 ## Hito funcional
 
-Al iniciar la aplicación se carga el módulo de **Ventas** como pantalla principal (*home*). La navegación se organiza mediante un menú lateral con los módulos principales del núcleo (**Ventas** e **Inventario**), secciones transversales en la parte inferior (**Notificaciones**, **Extensiones** y **Configuración**) y un submenú superior contextual con las operaciones o vistas propias de cada sección.
+Al iniciar la aplicación se carga el módulo de **Ventas** como pantalla principal (*home*). La navegación se organiza mediante un menú lateral con los módulos operativos principales (**Ventas**, **Inventario** y la extensión obligatoria de **Facturación**), secciones transversales en la parte inferior (**Notificaciones**, **Extensiones** y **Configuración**) y un submenú superior contextual con las operaciones o vistas propias de cada sección.
 
 Para mantener un flujo operativo continuo, el sistema incorpora una **Sección de Notificaciones (REQ-3)** que centraliza confirmaciones y errores de las operaciones sin interrumpir al usuario con alertas invasivas tras cada acción.
 
@@ -17,7 +17,7 @@ Para mantener un flujo operativo continuo, el sistema incorpora una **Sección d
 
 - **Framer-1 — Módulo de Ventas:** Casos de uso y secuencia funcional de ventas, devoluciones, consultas e historial.
 - **Framer-2 — Módulo de Inventario:** Casos de uso y secuencia funcional de catálogo, ingresos y actualizaciones.
-- **Framer-3 — Extensión de Facturación *(propuesta, no desarrollable aún)*:** Referencia conceptual para la futura extensión de facturación (`REQ-5`), fuera del núcleo inicial.
+- **Framer-3 — Extensión de Facturación *(obligatoria)*:** Casos de uso y secuencia funcional de emisión, listado, anulación y selección de estilo de factura (`dominio-3`).
 
 ### Secciones transversales
 

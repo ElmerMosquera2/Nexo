@@ -64,7 +64,7 @@ Item {
     // Panel de cobro en Liquid Glass con contenido opaco anidado
     Item {
         id: dialogBox
-        width: Math.min(440, root.width - 32)
+        width: Math.min(Math.round(440 * Math.max(1.0, Theme.escalaFuente * 0.90)), root.width - 32)
         height: dialogContent.implicitHeight + 24
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
@@ -100,14 +100,14 @@ Item {
 
                     Text {
                         text: qsTr("Cobrar")
-                        font.pixelSize: Theme.fs(17)
+                        font.pixelSize: Theme.fs17
                         font.weight: Font.DemiBold
                         color: Theme.lab
                     }
 
                     Text {
                         text: root.cantidadItems + (root.cantidadItems === 1 ? qsTr(" producto en el ticket") : qsTr(" productos en el ticket"))
-                        font.pixelSize: Theme.fs(12)
+                        font.pixelSize: Theme.fs12
                         font.weight: Font.Normal
                         color: Theme.lab2
                     }
@@ -115,7 +115,7 @@ Item {
 
                 Text {
                     text: Theme.formatoCOP(root.totalVenta)
-                    font.pixelSize: Theme.fs(22)
+                    font.pixelSize: Theme.fs22
                     font.weight: Font.DemiBold
                     font.features: ({ "tnum": 1 })
                     color: Theme.lab
@@ -145,7 +145,7 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             text: qsTr("¿Cuánto se recibió?")
-                            font.pixelSize: Theme.fs(13)
+                            font.pixelSize: Theme.fs13
                             font.weight: Font.Medium
                             color: Theme.lab
                         }
@@ -174,11 +174,12 @@ Item {
                     // Devuelta / faltante en tiempo real
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 54
+                        implicitHeight: Math.max(54, devueltaRow.implicitHeight + 20)
                         radius: Theme.radiusNavRow
                         color: root.cubreTotal ? Theme.successBg : Theme.errorBg
 
                         RowLayout {
+                            id: devueltaRow
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             anchors.rightMargin: 12
@@ -187,7 +188,7 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 text: root.cubreTotal ? qsTr("Devuelta") : qsTr("Falta por recibir")
-                                font.pixelSize: Theme.fs(13)
+                                font.pixelSize: Theme.fs13
                                 font.weight: Font.Medium
                                 color: root.cubreTotal ? Theme.successText : Theme.errorText
                             }
@@ -196,7 +197,7 @@ Item {
                                 text: root.cubreTotal
                                       ? Theme.formatoCOP(root.devuelta)
                                       : Theme.formatoCOP(root.faltante)
-                                font.pixelSize: Theme.fs(20)
+                                font.pixelSize: Theme.fs20
                                 font.weight: Font.DemiBold
                                 font.features: ({ "tnum": 1 })
                                 color: root.cubreTotal ? Theme.successText : Theme.errorText
@@ -263,7 +264,7 @@ Item {
 
                                 Text {
                                     text: qsTr("Imprimir factura")
-                                    font.pixelSize: Theme.fs(13)
+                                    font.pixelSize: Theme.fs13
                                     font.weight: Font.Medium
                                     color: Theme.lab
                                 }
@@ -272,7 +273,7 @@ Item {
                                     text: root.imprimirFactura
                                           ? qsTr("Marcado por defecto. Desmarca para omitir la impresión.")
                                           : qsTr("Se omitirá la impresión de la factura al cobrar.")
-                                    font.pixelSize: Theme.fs(11)
+                                    font.pixelSize: Theme.fs11
                                     font.weight: Font.Normal
                                     color: Theme.lab2
                                     wrapMode: Text.WordWrap

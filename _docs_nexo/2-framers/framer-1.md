@@ -1,10 +1,10 @@
 ---
 tipo: "fragmes"
 id: "framer-1"
-version: 0.3
+version: 0.4
 padre: "framer-0"
 dominio: "dominio-1"
-descripcion: "Framer del módulo de Ventas: operaciones comerciales, cobro con devuelta, impresión opcional de factura, historial y retroalimentación."
+descripcion: "Framer del módulo de Ventas: operaciones comerciales, cobro con devuelta, impresión real en venta/devolución/historial y retroalimentación."
 estado: "exploracion"
 ---
 
@@ -16,11 +16,11 @@ El **módulo de Ventas** es la pantalla principal (*home*) de Nexo. A través de
 
 1. **Venta:**
    - **Búsqueda y selección de productos:** Buscar por descripción o ID y conformar el detalle del ticket.
-   - **Cobrar:** Al pulsar **Cobrar** se abre un panel de cobro que pregunta **cuánto se recibió**, calcula automáticamente **cuánto hay de devuelta** y ofrece la opción de **crear/imprimir factura** con la casilla de impresión **marcada por defecto** (permitiendo desmarcarla para omitir la impresión) dentro del mismo panel de cobro.
+   - **Cobrar:** Al pulsar **Cobrar** se abre un panel de cobro que pregunta **cuánto se recibió**, calcula automáticamente **cuánto hay de devuelta** y ofrece la casilla **"Imprimir factura"** **marcada por defecto** (permitiendo desmarcarla para omitir la impresión). Al confirmar el pago con la casilla marcada, **imprime realmente** el comprobante/factura y emite el registro en la extensión obligatoria de Facturación.
    - **Registro:** Al confirmar el cobro se encola y registra la venta en `ColaOperaciones` y en el Registro General de Operaciones.
-2. **Devolución:** Indicar la venta de origen, seleccionar los productos devueltos y registrar la devolución.
+2. **Devolución:** Indicar la venta de origen, seleccionar los productos devueltos, confirmar la devolución e **imprimir realmente** el comprobante de devolución (con opción de omitir marcada por defecto).
 3. **Consulta:** Buscar productos por descripción o ID y registrar la consulta realizada.
-4. **Historial:** Revisar el Registro General de Operaciones (ID de operación, tipo, fecha y hora).
+4. **Historial:** Revisar el Registro General de Operaciones (ID de operación, tipo, fecha y hora) con un botón **"Imprimir"** por operación que abre un **menú de confirmación** antes de enviar el comprobante a la impresora.
 
 Cada operación comercial conserva su propio registro autónomo con ID autoincrementable con prefijo semántico en español, fecha, hora y detalle de productos relacionados, además de dejar constancia en el Registro General de Operaciones. El resultado (confirmación o error) se reporta en la **Sección de Notificaciones (`REQ-3`)** sin alertas invasivas.
 

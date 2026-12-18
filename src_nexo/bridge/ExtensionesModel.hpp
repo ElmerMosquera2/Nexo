@@ -17,6 +17,7 @@ struct ExtensionInfo {
     bool activa = false;
     bool esIntegrada = false;
     bool disponible = false;
+    bool obligatoria = false;
 };
 
 class ExtensionesModel : public QAbstractListModel {
@@ -37,7 +38,8 @@ public:
         InstaladaRole,
         ActivaRole,
         IntegradaRole,
-        DisponibleRole
+        DisponibleRole,
+        ObligatoriaRole
     };
 
     explicit ExtensionesModel(const QString& archivoSettings = QString(), QObject* parent = nullptr);

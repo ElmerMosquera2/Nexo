@@ -32,22 +32,32 @@ ApplicationWindow {
     }
 
     // ─────────────────────────── Navegación ───────────────────────────
-    // 0 = Ventas (Home), 1 = Inventario, 2 = Notificaciones, 3 = Extensiones, 4 = Configuración
+    // 0 = Ventas (Home), 1 = Inventario, 2 = Facturación (Extensión obligatoria),
+    // 3 = Notificaciones, 4 = Extensiones, 5 = Configuración
     property int moduloActual: 0
     property int submoduloVentas: 0          // 0: Venta, 1: Devolución, 2: Consulta, 3: Historial
     property int submoduloInventario: 0      // 0: Catálogo, 1: Ingreso, 2: Actualización
+    property int submoduloFacturacion: 0     // 0: Emitir, 1: Facturas, 2: Anulación, 3: Estilo
     property int submoduloNotificaciones: 0  // 0: Todas, 1: Errores
     property int submoduloExtensiones: 0     // 0: Instaladas, 1: Activas, 2: Explorar
     property int submoduloConfiguracion: 0   // 0: Apariencia, 1: Comercio, 2: Sistema
 
-    // Barra lateral (208–220 px, colapsable con Ctrl+B)
+    // Estado transitorio para impresión real y facturación automática tras cobrar/devolver
+    property bool facturaPendienteImprimir: false
+    property var itemsPendientesFactura: []
+    property var extrasPendientesImpresion: ({})
+    property bool devolucionPendienteImprimir: false
+    property bool facturaManualPendienteImprimir: false
+
+    // Barra lateral (crece con la fuente para no truncar opciones, colapsable con Ctrl+B)
     property bool sidebarForzadoCompacto: false
     readonly property bool sidebarCompacto: sidebarForzadoCompacto || width < 920
-    readonly property int anchoSidebar: sidebarCompacto ? 68 : 216
+    readonly property int anchoSidebar: sidebarCompacto ? 68 : Math.max(216, Math.round(216 * Math.max(1.0, Theme.escalaFuente * 0.96)))
 
     readonly property var modulosPrincipales: [
         { id: 0, titulo: qsTr("Ventas"), subtitulo: qsTr("Operaciones y cobro"), icono: "ventas" },
-        { id: 1, titulo: qsTr("Inventario"), subtitulo: qsTr("Catálogo y escritura"), icono: "inventario" }
+        { id: 1, titulo: qsTr("Inventario"), subtitulo: qsTr("Catálogo y escritura"), icono: "inventario" },
+        { id: 2, titulo: qsTr("Facturación"), subtitulo: qsTr("Extensión · Estilo y emisión"), icono: "facturacion" }
     ]
 
     readonly property var submenusVentas: [
@@ -61,6 +71,13 @@ ApplicationWindow {
         { id: 0, titulo: qsTr("Catálogo") },
         { id: 1, titulo: qsTr("Ingreso") },
         { id: 2, titulo: qsTr("Actualización") }
+    ]
+
+    readonly property var submenusFacturacion: [
+        { id: 0, titulo: qsTr("Emitir") },
+        { id: 1, titulo: qsTr("Facturas") },
+        { id: 2, titulo: qsTr("Anulación") },
+        { id: 3, titulo: qsTr("Estilo") }
     ]
 
     readonly property var submenusNotificaciones: [
@@ -83,24 +100,27 @@ ApplicationWindow {
     readonly property var submenusActuales: {
         if (moduloActual === 0) return submenusVentas
         if (moduloActual === 1) return submenusInventario
-        if (moduloActual === 2) return submenusNotificaciones
-        if (moduloActual === 3) return submenusExtensiones
+        if (moduloActual === 2) return submenusFacturacion
+        if (moduloActual === 3) return submenusNotificaciones
+        if (moduloActual === 4) return submenusExtensiones
         return submenusConfiguracion
     }
 
     readonly property int submoduloActivo: {
         if (moduloActual === 0) return submoduloVentas
         if (moduloActual === 1) return submoduloInventario
-        if (moduloActual === 2) return submoduloNotificaciones
-        if (moduloActual === 3) return submoduloExtensiones
+        if (moduloActual === 2) return submoduloFacturacion
+        if (moduloActual === 3) return submoduloNotificaciones
+        if (moduloActual === 4) return submoduloExtensiones
         return submoduloConfiguracion
     }
 
     readonly property string tituloModuloActual: {
         if (moduloActual === 0) return qsTr("Ventas")
         if (moduloActual === 1) return qsTr("Inventario")
-        if (moduloActual === 2) return qsTr("Notificaciones")
-        if (moduloActual === 3) return qsTr("Extensiones")
+        if (moduloActual === 2) return qsTr("Facturación")
+        if (moduloActual === 3) return qsTr("Notificaciones")
+        if (moduloActual === 4) return qsTr("Extensiones")
         return qsTr("Configuración")
     }
 
@@ -112,6 +132,9 @@ ApplicationWindow {
         } else if (indice === 1) {
             inventarioController.recargar()
         } else if (indice === 2) {
+            ventasController.buscar("")
+            facturacionController.recargar()
+        } else if (indice === 3) {
             notificacionesModel.marcarTodasLeidas()
         }
     }
@@ -129,8 +152,12 @@ ApplicationWindow {
             submoduloInventario = indice
             inventarioController.recargar()
         } else if (moduloActual === 2) {
-            submoduloNotificaciones = indice
+            submoduloFacturacion = indice
+            if (indice === 0) ventasController.buscar("")
+            facturacionController.recargar()
         } else if (moduloActual === 3) {
+            submoduloNotificaciones = indice
+        } else if (moduloActual === 4) {
             submoduloExtensiones = indice
         } else {
             submoduloConfiguracion = indice
@@ -146,8 +173,11 @@ ApplicationWindow {
             { id: "nav:inv:0", titulo: qsTr("Ir a Inventario › Catálogo"), subtitulo: qsTr("Productos registrados"), atajo: "Ctrl+2" },
             { id: "nav:inv:1", titulo: qsTr("Ir a Inventario › Ingreso"), subtitulo: qsTr("Agregar nuevo producto"), atajo: "" },
             { id: "nav:inv:2", titulo: qsTr("Ir a Inventario › Actualización"), subtitulo: qsTr("Modificar producto existente"), atajo: "" },
-            { id: "nav:notif", titulo: qsTr("Ir a Notificaciones"), subtitulo: qsTr("Confirmaciones y errores de sesión"), atajo: "Ctrl+3" },
-            { id: "nav:ext", titulo: qsTr("Ir a Extensiones"), subtitulo: qsTr("Módulos y complementos extensibles"), atajo: "Ctrl+4" },
+            { id: "nav:fact:0", titulo: qsTr("Ir a Facturación › Emitir"), subtitulo: qsTr("Emitir nueva factura"), atajo: "Ctrl+3" },
+            { id: "nav:fact:1", titulo: qsTr("Ir a Facturación › Facturas"), subtitulo: qsTr("Listado de facturas"), atajo: "" },
+            { id: "nav:fact:3", titulo: qsTr("Ir a Facturación › Estilo"), subtitulo: qsTr("Escoger estilo de factura"), atajo: "" },
+            { id: "nav:notif", titulo: qsTr("Ir a Notificaciones"), subtitulo: qsTr("Confirmaciones y errores de sesión"), atajo: "Ctrl+4" },
+            { id: "nav:ext", titulo: qsTr("Ir a Extensiones"), subtitulo: qsTr("Módulos y complementos extensibles"), atajo: "Ctrl+5" },
             { id: "nav:config", titulo: qsTr("Ir a Configuración"), subtitulo: qsTr("Fuente, transparencia, tema y comercio"), atajo: "Ctrl+," },
             { id: "pref:tema", titulo: Theme.lightMode ? qsTr("Cambiar a modo oscuro") : qsTr("Cambiar a modo claro"), subtitulo: qsTr("Apariencia de la ventana"), atajo: "" },
             { id: "pref:fuente+", titulo: qsTr("Aumentar tamaño de fuente"), subtitulo: qsTr("Escala actual: ") + Math.round(Theme.escalaFuente * 100) + " %", atajo: "" },
@@ -172,12 +202,15 @@ ApplicationWindow {
         } else if (idComando.startsWith("nav:inv:")) {
             seleccionarModulo(1)
             seleccionarSubmodulo(parseInt(idComando.split(":")[2]))
-        } else if (idComando === "nav:notif") {
+        } else if (idComando.startsWith("nav:fact:")) {
             seleccionarModulo(2)
-        } else if (idComando === "nav:ext") {
+            seleccionarSubmodulo(parseInt(idComando.split(":")[2]))
+        } else if (idComando === "nav:notif") {
             seleccionarModulo(3)
-        } else if (idComando === "nav:config") {
+        } else if (idComando === "nav:ext") {
             seleccionarModulo(4)
+        } else if (idComando === "nav:config") {
+            seleccionarModulo(5)
         } else if (idComando === "pref:tema") {
             configuracionController.preferenciaTema = Theme.lightMode ? 2 : 1
             toast.mostrar(Theme.lightMode ? qsTr("Modo claro") : qsTr("Modo oscuro"))
@@ -217,8 +250,37 @@ ApplicationWindow {
     Connections {
         target: notificacionesModel
         function onNotificacionRecibida() {
-            if (window.moduloActual === 2) {
+            if (window.moduloActual === 3) {
                 notificacionesModel.marcarTodasLeidas()
+            }
+        }
+    }
+
+    // Al confirmarse venta o devolución: imprime realmente y emite factura si estaba marcado
+    Connections {
+        target: ventasController
+        function onOperacionConfirmada(idOperacion) {
+            if (idOperacion.startsWith("VENTA-") && window.facturaPendienteImprimir) {
+                const itemsSnap = window.itemsPendientesFactura
+                const extrasSnap = window.extrasPendientesImpresion
+                window.facturaPendienteImprimir = false
+                window.itemsPendientesFactura = []
+                window.extrasPendientesImpresion = ({})
+                impresionController.imprimirOperacion(idOperacion, extrasSnap)
+                facturacionController.emitirDesdeVenta(idOperacion, itemsSnap)
+            } else if (idOperacion.startsWith("DEVOLUCION-") && window.devolucionPendienteImprimir) {
+                window.devolucionPendienteImprimir = false
+                impresionController.imprimirOperacion(idOperacion, {})
+            }
+        }
+    }
+
+    Connections {
+        target: facturacionController
+        function onOperacionConfirmada(idOperacion) {
+            if (idOperacion.startsWith("FACTURA-") && window.facturaManualPendienteImprimir) {
+                window.facturaManualPendienteImprimir = false
+                impresionController.imprimirOperacion(idOperacion, {})
             }
         }
     }
@@ -228,7 +290,8 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+2"; onActivated: window.seleccionarModulo(1) }
     Shortcut { sequence: "Ctrl+3"; onActivated: window.seleccionarModulo(2) }
     Shortcut { sequence: "Ctrl+4"; onActivated: window.seleccionarModulo(3) }
-    Shortcut { sequence: "Ctrl+,"; onActivated: window.seleccionarModulo(4) }
+    Shortcut { sequence: "Ctrl+5"; onActivated: window.seleccionarModulo(4) }
+    Shortcut { sequence: "Ctrl+,"; onActivated: window.seleccionarModulo(5) }
     Shortcut { sequence: "Ctrl+B"; onActivated: window.sidebarForzadoCompacto = !window.sidebarForzadoCompacto }
     Shortcut {
         sequence: "Ctrl+K"
@@ -313,6 +376,13 @@ ApplicationWindow {
                     window.submoduloInventario = 1
                     window.seleccionarModulo(1)
                 }
+                onSolicitarImpresion: function(idOperacion) {
+                    confirmarImpresionDialog.abrir(idOperacion)
+                }
+                onDevolucionSolicitada: function(idVentaOrigen, imprimirComprobante) {
+                    window.devolucionPendienteImprimir = imprimirComprobante
+                    ventasController.confirmarDevolucion(idVentaOrigen)
+                }
             }
 
             InventarioView {
@@ -322,6 +392,20 @@ ApplicationWindow {
                 }
                 onProductoEnviadoAVenta: function(descripcion) {
                     toast.mostrar(qsTr("Agregado al ticket: ") + descripcion)
+                }
+            }
+
+            FacturacionView {
+                submodulo: window.submoduloFacturacion
+                onCambiarSubmodulo: function(nuevoSubmodulo) {
+                    window.submoduloFacturacion = nuevoSubmodulo
+                }
+                onSolicitarImpresion: function(idOperacion) {
+                    confirmarImpresionDialog.abrir(idOperacion)
+                }
+                onEmitirEImprimirSolicitado: function(idVenta, cliente, doc, contacto, notas, imprimir) {
+                    window.facturaManualPendienteImprimir = imprimir
+                    facturacionController.emitirSobreVenta(idVenta, cliente, doc, contacto, notas)
                 }
             }
 
@@ -355,7 +439,7 @@ ApplicationWindow {
         signal clicked()
 
         Layout.fillWidth: true
-        Layout.preferredHeight: compacto ? 40 : (subtitulo.length > 0 ? 46 : 36)
+        Layout.preferredHeight: compacto ? 42 : Math.max(38, rowTextCol.implicitHeight + 16)
 
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
@@ -427,13 +511,14 @@ ApplicationWindow {
             }
 
             ColumnLayout {
+                id: rowTextCol
                 visible: !rowRoot.compacto
                 Layout.fillWidth: true
                 spacing: 1
 
                 Text {
                     text: rowRoot.titulo
-                    font.pixelSize: Theme.fs(13)
+                    font.pixelSize: Theme.fs13
                     font.weight: Font.Medium
                     color: rowRoot.activo ? Theme.accent : Theme.lab
                     elide: Text.ElideRight
@@ -443,7 +528,7 @@ ApplicationWindow {
                 Text {
                     visible: rowRoot.subtitulo.length > 0
                     text: rowRoot.subtitulo
-                    font.pixelSize: Theme.fs(11)
+                    font.pixelSize: Theme.fs11
                     font.weight: Font.Normal
                     color: Theme.lab2
                     elide: Text.ElideRight
@@ -453,16 +538,16 @@ ApplicationWindow {
 
             Rectangle {
                 visible: !rowRoot.compacto && rowRoot.badgeCount > 0
-                Layout.preferredHeight: 20
+                Layout.preferredHeight: Math.max(20, badgeTxt.implicitHeight + 6)
                 Layout.preferredWidth: Math.max(20, badgeTxt.implicitWidth + 12)
-                radius: 10
+                radius: Layout.preferredHeight / 2
                 color: rowRoot.badgeError ? Theme.errorBadgeBg : Theme.badgeAccentBg
 
                 Text {
                     id: badgeTxt
                     anchors.centerIn: parent
                     text: rowRoot.badgeCount > 99 ? "99+" : rowRoot.badgeCount.toString()
-                    font.pixelSize: Theme.fs(11)
+                    font.pixelSize: Theme.fs11
                     font.weight: Font.DemiBold
                     font.features: ({ "tnum": 1 })
                     color: rowRoot.badgeError ? Theme.errorText : Theme.accent
@@ -515,10 +600,21 @@ ApplicationWindow {
             color: Theme.sep
         }
 
-        ColumnLayout {
+        Flickable {
+            id: sidebarScroll
             anchors.fill: parent
-            anchors.margins: 10
-            spacing: 4
+            contentWidth: width
+            contentHeight: Math.max(height, sideCol.implicitHeight + 20)
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            ColumnLayout {
+                id: sideCol
+                x: 10
+                y: 10
+                width: sidebarScroll.width - 20
+                height: Math.max(sidebarScroll.height - 20, implicitHeight)
+                spacing: 4
 
             // Identidad: logo 28×28 + "Nexo" 17/600
             Item {
@@ -538,7 +634,7 @@ ApplicationWindow {
                     Text {
                         anchors.centerIn: parent
                         text: "N"
-                        font.pixelSize: 15
+                        font.pixelSize: Theme.fs15
                         font.weight: Font.DemiBold
                         color: Theme.accentText
                     }
@@ -550,7 +646,7 @@ ApplicationWindow {
                     anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Nexo")
-                    font.pixelSize: Theme.fs(17)
+                    font.pixelSize: Theme.fs17
                     font.weight: Font.DemiBold
                     color: Theme.lab
                 }
@@ -581,27 +677,27 @@ ApplicationWindow {
                 subtitulo: notificacionesModel.tieneErroresNoLeidos
                            ? qsTr("Requiere revisión")
                            : qsTr("Eventos de sesión")
-                activo: window.moduloActual === 2
+                activo: window.moduloActual === 3
                 badgeCount: notificacionesModel.noLeidas
                 badgeError: notificacionesModel.tieneErroresNoLeidos
-                tooltipText: qsTr("Notificaciones  (Ctrl+3)")
-                onClicked: window.seleccionarModulo(2)
+                tooltipText: qsTr("Notificaciones  (Ctrl+4)")
+                onClicked: window.seleccionarModulo(3)
             }
 
             SidebarRow {
                 icono: "extensiones"
                 titulo: qsTr("Extensiones")
-                activo: window.moduloActual === 3
-                tooltipText: qsTr("Extensiones  (Ctrl+4)")
-                onClicked: window.seleccionarModulo(3)
+                activo: window.moduloActual === 4
+                tooltipText: qsTr("Extensiones  (Ctrl+5)")
+                onClicked: window.seleccionarModulo(4)
             }
 
             SidebarRow {
                 icono: "configuracion"
                 titulo: qsTr("Configuración")
-                activo: window.moduloActual === 4
+                activo: window.moduloActual === 5
                 tooltipText: qsTr("Configuración  (Ctrl+,)")
-                onClicked: window.seleccionarModulo(4)
+                onClicked: window.seleccionarModulo(5)
             }
 
             Rectangle {
@@ -629,10 +725,11 @@ ApplicationWindow {
                 tooltipText: qsTr("Contraer o expandir barra lateral  (Ctrl+B)")
                 onClicked: window.sidebarForzadoCompacto = !window.sidebarForzadoCompacto
             }
+            }
         }
     }
 
-    // ───────────────────── Barra superior flotante (vidrio, cápsula alto 48) ─────────────────────
+    // ───────────────────── Barra superior flotante (vidrio, cápsula adaptable) ─────────────────────
     Item {
         id: topBar
         x: sidebar.width + 10
@@ -653,15 +750,16 @@ ApplicationWindow {
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 16
-            anchors.rightMargin: 8
+            anchors.rightMargin: 10
             spacing: 12
 
             Text {
+                id: tituloModuloTxt
                 text: window.tituloModuloActual
-                font.pixelSize: Theme.fs(15)
+                font.pixelSize: Theme.fs15
                 font.weight: Font.DemiBold
                 color: Theme.lab
-                Layout.minimumWidth: 108
+                Layout.preferredWidth: implicitWidth
             }
 
             Item { Layout.fillWidth: true }
@@ -669,6 +767,10 @@ ApplicationWindow {
             SegmentedControl {
                 model: window.submenusActuales
                 currentIndex: window.submoduloActivo
+                Layout.maximumWidth: Math.max(
+                    180,
+                    topBar.width - tituloModuloTxt.implicitWidth - (btnCobrar.visible ? btnCobrar.implicitWidth + 16 : 0) - 56
+                )
                 onActivated: function(idx) { window.seleccionarSubmodulo(idx) }
             }
 
@@ -676,8 +778,8 @@ ApplicationWindow {
 
             // Único elemento con color: "Cobrar $...", abre panel de cobro (devuelta + imprimir factura)
             Item {
-                Layout.preferredWidth: Math.max(116, btnCobrar.implicitWidth)
-                Layout.preferredHeight: 34
+                Layout.preferredWidth: btnCobrar.visible ? btnCobrar.implicitWidth : 0
+                Layout.preferredHeight: btnCobrar.implicitHeight
 
                 NexoButton {
                     id: btnCobrar
@@ -698,11 +800,25 @@ ApplicationWindow {
         id: cobrarDialog
         backdrop: backdropContainer
         onCobroConfirmado: function(montoRecibido, devuelta, imprimirFactura) {
+            window.facturaPendienteImprimir = imprimirFactura
+            window.itemsPendientesFactura = imprimirFactura ? ventasController.items : []
+            window.extrasPendientesImpresion = { "montoRecibido": montoRecibido, "devuelta": devuelta }
             ventasController.confirmarVenta()
             const notaFactura = imprimirFactura
-                                ? qsTr("Factura lista para imprimir")
+                                ? qsTr("Imprimiendo factura")
                                 : qsTr("Impresión omitida")
             toast.mostrar(qsTr("Devuelta: ") + Theme.formatoCOP(devuelta) + " · " + notaFactura)
+        }
+    }
+
+    // ───────────────────── Menú de confirmación de impresión (Historial y Facturas) ─────────────────────
+    ConfirmarImpresionDialog {
+        id: confirmarImpresionDialog
+        backdrop: backdropContainer
+        onImpresionConfirmada: function(idOperacion) {
+            if (impresionController.imprimirOperacion(idOperacion, {})) {
+                toast.mostrar(qsTr("Enviado a impresión: ") + idOperacion)
+            }
         }
     }
 

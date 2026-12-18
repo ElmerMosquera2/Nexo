@@ -142,6 +142,19 @@ Canvas {
             ctx.lineTo(10, 17)
             ctx.lineTo(18.5, 7.5)
             ctx.stroke()
+        } else if (name === "facturacion") {
+            // Comprobante / factura con líneas
+            ctx.beginPath()
+            ctx.roundedRect(5, 3.5, 14, 17, 2.2, 2.2)
+            ctx.stroke()
+            ctx.beginPath()
+            ctx.moveTo(8.5, 8.2)
+            ctx.lineTo(15.5, 8.2)
+            ctx.moveTo(8.5, 12.0)
+            ctx.lineTo(15.5, 12.0)
+            ctx.moveTo(8.5, 15.8)
+            ctx.lineTo(13.0, 15.8)
+            ctx.stroke()
         } else if (name === "extensiones") {
             // Cuadrícula modular (extensiones)
             ctx.beginPath()

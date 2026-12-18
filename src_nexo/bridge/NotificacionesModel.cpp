@@ -93,6 +93,12 @@ QString NotificacionesModel::formatearConfirmacion(const QString& idOperacion) {
     if (idOperacion.startsWith(QStringLiteral("ACTUALIZACION-"))) {
         return QStringLiteral("Actualización registrada · ") + idOperacion;
     }
+    if (idOperacion.startsWith(QStringLiteral("FACTURA-"))) {
+        return QStringLiteral("Factura emitida · ") + idOperacion;
+    }
+    if (idOperacion.startsWith(QStringLiteral("ANULACION-"))) {
+        return QStringLiteral("Factura anulada · ") + idOperacion;
+    }
     return QStringLiteral("Operación confirmada · ") + idOperacion;
 }
 

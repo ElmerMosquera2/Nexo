@@ -32,7 +32,7 @@ void ConfiguracionController::cargar() {
     auto settings = crearSettings(archivoSettings_);
     preferenciaTema_ = std::clamp(settings->value(QStringLiteral("apariencia/tema"), 0).toInt(), 0, 2);
     presetAcento_ = std::clamp(settings->value(QStringLiteral("apariencia/acento"), 0).toInt(), 0, 4);
-    escalaFuente_ = std::clamp(settings->value(QStringLiteral("apariencia/escalaFuente"), 1.0).toDouble(), 0.85, 1.30);
+    escalaFuente_ = std::clamp(settings->value(QStringLiteral("apariencia/escalaFuente"), 1.0).toDouble(), 0.85, 1.65);
     nivelTransparencia_ = std::clamp(settings->value(QStringLiteral("apariencia/nivelTransparencia"), 0.72).toDouble(), 0.0, 1.0);
     reducirTransparencia_ = settings->value(QStringLiteral("apariencia/reducirTransparencia"), false).toBool();
     reducirMovimiento_ = settings->value(QStringLiteral("apariencia/reducirMovimiento"), false).toBool();
@@ -70,7 +70,7 @@ void ConfiguracionController::setPresetAcento(int valor) {
 
 double ConfiguracionController::escalaFuente() const { return escalaFuente_; }
 void ConfiguracionController::setEscalaFuente(double valor) {
-    const double clamped = std::round(std::clamp(valor, 0.85, 1.30) * 100.0) / 100.0;
+    const double clamped = std::round(std::clamp(valor, 0.85, 1.65) * 100.0) / 100.0;
     if (std::abs(escalaFuente_ - clamped) < 0.001) return;
     escalaFuente_ = clamped;
     guardarValor(QStringLiteral("apariencia/escalaFuente"), clamped);

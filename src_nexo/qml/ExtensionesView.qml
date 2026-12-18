@@ -37,7 +37,7 @@ Item {
 
                     Text {
                         text: qsTr("Extensiones")
-                        font.pixelSize: Theme.fs(26)
+                        font.pixelSize: Theme.fs26
                         font.weight: Font.DemiBold
                         font.letterSpacing: -0.52
                         color: Theme.lab
@@ -45,7 +45,7 @@ Item {
 
                     Text {
                         text: qsTr("Módulos y complementos extensibles sobre el núcleo de Nexo sin escritura directa a SQLite.")
-                        font.pixelSize: Theme.fs(13)
+                        font.pixelSize: Theme.fs13
                         font.weight: Font.Normal
                         color: Theme.lab2
                         wrapMode: Text.WordWrap
@@ -96,6 +96,7 @@ Item {
                             required property bool activa
                             required property bool esIntegrada
                             required property bool disponible
+                            required property bool obligatoria
                             required property int index
 
                             Layout.fillWidth: true
@@ -124,12 +125,13 @@ Item {
                                     Layout.fillWidth: true
                                     spacing: 3
 
-                                    RowLayout {
+                                    Flow {
+                                        Layout.fillWidth: true
                                         spacing: 8
 
                                         Text {
                                             text: extRow.nombre
-                                            font.pixelSize: Theme.fs(13)
+                                            font.pixelSize: Theme.fs13
                                             font.weight: Font.Medium
                                             color: Theme.lab
                                         }
@@ -140,18 +142,22 @@ Item {
                                         }
 
                                         StatusChip {
-                                            text: !extRow.disponible
-                                                  ? qsTr("Próximamente")
-                                                  : (extRow.activa ? qsTr("Activa") : qsTr("Desactivada"))
-                                            tone: !extRow.disponible
-                                                  ? "warning"
-                                                  : (extRow.activa ? "success" : "neutral")
+                                            text: extRow.obligatoria
+                                                  ? qsTr("Obligatoria")
+                                                  : (!extRow.disponible
+                                                     ? qsTr("Próximamente")
+                                                     : (extRow.activa ? qsTr("Activa") : qsTr("Desactivada")))
+                                            tone: extRow.obligatoria
+                                                  ? "accent"
+                                                  : (!extRow.disponible
+                                                     ? "warning"
+                                                     : (extRow.activa ? "success" : "neutral"))
                                         }
                                     }
 
                                     Text {
                                         text: extRow.descripcion
-                                        font.pixelSize: Theme.fs(12)
+                                        font.pixelSize: Theme.fs12
                                         font.weight: Font.Normal
                                         color: Theme.lab2
                                         wrapMode: Text.WordWrap
@@ -160,14 +166,14 @@ Item {
 
                                     Text {
                                         text: extRow.extId + " · v" + extRow.version + " · " + extRow.autor
-                                        font.pixelSize: Theme.fs(11)
+                                        font.pixelSize: Theme.fs11
                                         font.weight: Font.Normal
                                         color: Theme.lab2
                                     }
                                 }
 
                                 NexoButton {
-                                    visible: extRow.instalada && extRow.disponible
+                                    visible: extRow.instalada && extRow.disponible && !extRow.obligatoria
                                     variant: extRow.activa ? "row" : "rowAccent"
                                     text: extRow.activa ? qsTr("Desactivar") : qsTr("Activar")
                                     onClicked: extensionesModel.alternarActiva(extRow.extId)
@@ -181,7 +187,7 @@ Item {
                     anchors.centerIn: parent
                     visible: listaExt.count === 0
                     text: qsTr("No se encontraron extensiones para este filtro.")
-                    font.pixelSize: Theme.fs(13)
+                    font.pixelSize: Theme.fs13
                     color: Theme.lab2
                 }
             }

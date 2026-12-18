@@ -14,6 +14,8 @@ std::string RegistroOperaciones::tipoToString(TipoOperacion tipo) {
         case TipoOperacion::Consulta: return "Consulta";
         case TipoOperacion::Ingreso: return "Ingreso";
         case TipoOperacion::Actualizacion: return "Actualizacion";
+        case TipoOperacion::Factura: return "Factura";
+        case TipoOperacion::Anulacion: return "Anulacion";
     }
     return "Venta";
 }
@@ -24,6 +26,8 @@ TipoOperacion RegistroOperaciones::stringToTipo(const std::string& str) {
     if (str == "Consulta") return TipoOperacion::Consulta;
     if (str == "Ingreso") return TipoOperacion::Ingreso;
     if (str == "Actualizacion") return TipoOperacion::Actualizacion;
+    if (str == "Factura") return TipoOperacion::Factura;
+    if (str == "Anulacion") return TipoOperacion::Anulacion;
     return TipoOperacion::Venta;
 }
 
@@ -34,6 +38,8 @@ std::string RegistroOperaciones::prefijoParaTipo(TipoOperacion tipo) {
         case TipoOperacion::Consulta: return "CONSULTA";
         case TipoOperacion::Ingreso: return "INGRESO";
         case TipoOperacion::Actualizacion: return "ACTUALIZACION";
+        case TipoOperacion::Factura: return "FACTURA";
+        case TipoOperacion::Anulacion: return "ANULACION";
     }
     return "VENTA";
 }

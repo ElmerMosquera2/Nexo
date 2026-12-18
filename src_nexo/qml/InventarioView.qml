@@ -78,7 +78,7 @@ Item {
 
                         Text {
                             text: qsTr("Catálogo de productos")
-                            font.pixelSize: 20
+                            font.pixelSize: Theme.fs20
                             font.weight: Font.DemiBold
                             font.letterSpacing: -0.3
                             color: Theme.lab
@@ -86,7 +86,7 @@ Item {
 
                         Text {
                             text: qsTr("Todas las operaciones son de escritura. Selecciona un producto para actualizar sus datos.")
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs13
                             font.weight: Font.Normal
                             color: Theme.lab2
                             wrapMode: Text.WordWrap
@@ -131,7 +131,7 @@ Item {
                                 required property int index
 
                                 Layout.fillWidth: true
-                                implicitHeight: 58
+                                implicitHeight: Math.max(58, catRowInner.implicitHeight + 18)
 
                                 Rectangle {
                                     anchors.fill: parent
@@ -160,6 +160,7 @@ Item {
                                 }
 
                                 RowLayout {
+                                    id: catRowInner
                                     anchors.fill: parent
                                     anchors.leftMargin: 14
                                     anchors.rightMargin: 12
@@ -173,7 +174,7 @@ Item {
 
                                         Text {
                                             text: catRow.descripcion + (catRow.marca.length > 0 ? " · " + catRow.marca : "")
-                                            font.pixelSize: 13
+                                            font.pixelSize: Theme.fs13
                                             font.weight: Font.Medium
                                             color: Theme.lab
                                             elide: Text.ElideRight
@@ -184,7 +185,7 @@ Item {
                                             text: "#" + catRow.idTabla
                                                   + (catRow.idProducto.length > 0 ? " · " + catRow.idProducto : qsTr(" · Sin ID"))
                                                   + " · " + catRow.peso.toFixed(2) + " kg"
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fs12
                                             font.weight: Font.Normal
                                             font.features: ({ "tnum": 1 })
                                             color: Theme.lab2
@@ -195,7 +196,7 @@ Item {
 
                                     Text {
                                         text: Theme.formatoCOP(catRow.precio)
-                                        font.pixelSize: 13
+                                        font.pixelSize: Theme.fs13
                                         font.weight: Font.DemiBold
                                         font.features: ({ "tnum": 1 })
                                         color: Theme.lab
@@ -243,7 +244,7 @@ Item {
                         Text {
                             Layout.alignment: Qt.AlignHCenter
                             text: qsTr("Todavía no hay productos en el inventario.")
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs13
                             color: Theme.lab2
                         }
 
@@ -289,7 +290,7 @@ Item {
 
                         Text {
                             text: qsTr("Registrar ingreso de producto")
-                            font.pixelSize: 20
+                            font.pixelSize: Theme.fs20
                             font.weight: Font.DemiBold
                             font.letterSpacing: -0.3
                             color: Theme.lab
@@ -297,7 +298,7 @@ Item {
 
                         Text {
                             text: qsTr("El ID de producto es opcional (por ejemplo, legumbres o productos a granel).")
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs13
                             font.weight: Font.Normal
                             color: Theme.lab2
                             wrapMode: Text.WordWrap
@@ -311,21 +312,21 @@ Item {
                         color: Theme.sep
                     }
 
-                    Text { text: qsTr("ID de producto (opcional)"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                    Text { text: qsTr("ID de producto (opcional)"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                     NexoInput {
                         id: ingIdProducto
                         Layout.fillWidth: true
                         placeholderText: qsTr("Ej. SKU-001 (dejar vacío si no aplica)")
                     }
 
-                    Text { text: qsTr("Descripción"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                    Text { text: qsTr("Descripción"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                     NexoInput {
                         id: ingDescripcion
                         Layout.fillWidth: true
                         placeholderText: qsTr("Nombre o descripción del producto")
                     }
 
-                    Text { text: qsTr("Marca"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                    Text { text: qsTr("Marca"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                     NexoInput {
                         id: ingMarca
                         Layout.fillWidth: true
@@ -339,7 +340,7 @@ Item {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 5
-                            Text { text: qsTr("Peso (kg)"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                            Text { text: qsTr("Peso (kg)"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                             NexoInput {
                                 id: ingPeso
                                 Layout.fillWidth: true
@@ -351,7 +352,7 @@ Item {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 5
-                            Text { text: qsTr("Precio (COP)"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                            Text { text: qsTr("Precio (COP)"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                             NexoInput {
                                 id: ingPrecio
                                 Layout.fillWidth: true
@@ -397,9 +398,9 @@ Item {
         RowLayout {
             spacing: Theme.colSpacing
 
-            // Columna izquierda: selector de productos (scroll bajo la barra superior)
+            // Columna izquierda: selector de productos (ancho adaptable a fuente)
             Item {
-                Layout.preferredWidth: 264
+                Layout.preferredWidth: Math.round(264 * Math.max(1.0, Theme.escalaFuente * 0.92))
                 Layout.fillHeight: true
                 Layout.leftMargin: 18
 
@@ -419,7 +420,7 @@ Item {
 
                         Text {
                             text: qsTr("Seleccionar producto")
-                            font.pixelSize: 15
+                            font.pixelSize: Theme.fs15
                             font.weight: Font.DemiBold
                             color: Theme.lab
                         }
@@ -455,7 +456,7 @@ Item {
                                         readonly property bool seleccionado: root.idTablaSeleccionado === idTabla
 
                                         Layout.fillWidth: true
-                                        implicitHeight: 54
+                                        implicitHeight: Math.max(54, selRowInner.implicitHeight + 16)
                                         activeFocusOnTab: true
                                         Accessible.role: Accessible.ListItem
                                         Accessible.name: descripcion
@@ -484,6 +485,7 @@ Item {
                                         }
 
                                         ColumnLayout {
+                                            id: selRowInner
                                             anchors.fill: parent
                                             anchors.leftMargin: 14
                                             anchors.rightMargin: 12
@@ -493,7 +495,7 @@ Item {
 
                                             Text {
                                                 text: selRow.descripcion
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs13
                                                 font.weight: Font.Medium
                                                 color: selRow.seleccionado ? Theme.accent : Theme.lab
                                                 elide: Text.ElideRight
@@ -503,7 +505,7 @@ Item {
                                             Text {
                                                 text: (selRow.idProducto.length > 0 ? selRow.idProducto : ("#" + selRow.idTabla))
                                                       + " · " + Theme.formatoCOP(selRow.precio)
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fs11
                                                 font.weight: Font.Normal
                                                 font.features: ({ "tnum": 1 })
                                                 color: Theme.lab2
@@ -537,7 +539,7 @@ Item {
                                 anchors.centerIn: parent
                                 visible: listaActualizar.count === 0
                                 text: qsTr("No hay productos disponibles.")
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs13
                                 color: Theme.lab2
                             }
                         }
@@ -571,7 +573,7 @@ Item {
                         wrapMode: Text.WordWrap
                         visible: root.idTablaSeleccionado === 0
                         text: qsTr("Selecciona un producto de la lista izquierda para actualizar sus datos.")
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs13
                         color: Theme.lab2
                     }
 
@@ -590,7 +592,7 @@ Item {
 
                             Text {
                                 text: qsTr("Actualizar producto #") + root.idTablaSeleccionado
-                                font.pixelSize: 20
+                                font.pixelSize: Theme.fs20
                                 font.weight: Font.DemiBold
                                 font.letterSpacing: -0.3
                                 color: Theme.lab
@@ -598,7 +600,7 @@ Item {
 
                             Text {
                                 text: qsTr("Cada actualización se registra de forma independiente en el historial.")
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs13
                                 font.weight: Font.Normal
                                 color: Theme.lab2
                                 wrapMode: Text.WordWrap
@@ -612,20 +614,20 @@ Item {
                             color: Theme.sep
                         }
 
-                        Text { text: qsTr("ID de producto (opcional)"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                        Text { text: qsTr("ID de producto (opcional)"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                         NexoInput {
                             id: actIdProducto
                             Layout.fillWidth: true
                             placeholderText: qsTr("Opcional")
                         }
 
-                        Text { text: qsTr("Descripción"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                        Text { text: qsTr("Descripción"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                         NexoInput {
                             id: actDescripcion
                             Layout.fillWidth: true
                         }
 
-                        Text { text: qsTr("Marca"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                        Text { text: qsTr("Marca"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                         NexoInput {
                             id: actMarca
                             Layout.fillWidth: true
@@ -638,7 +640,7 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 5
-                                Text { text: qsTr("Peso (kg)"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                                Text { text: qsTr("Peso (kg)"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                                 NexoInput {
                                     id: actPeso
                                     Layout.fillWidth: true
@@ -649,7 +651,7 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 5
-                                Text { text: qsTr("Precio (COP)"); font.pixelSize: 12; font.weight: Font.Medium; color: Theme.lab2 }
+                                Text { text: qsTr("Precio (COP)"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                                 NexoInput {
                                     id: actPrecio
                                     Layout.fillWidth: true

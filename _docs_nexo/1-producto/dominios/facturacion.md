@@ -1,41 +1,46 @@
 ---
 tipo: "dominio"
 id: "dominio-3"
-version: 0.1
-descripcion: "Extensión de facturación comercial (emisión, consulta y anulación como operaciones de escritura)"
+version: 0.4
+descripcion: "Dominio de la extensión obligatoria de Facturación comercial como unidad de Ventas (estilo de ticket universal y soporte de impresoras complementario vía SO)"
 naturaleza: "extension"
-estado: "propuesta" # no desarrollable aún
+obligatoria: true
+estado: "activo"
 ---
 
-# Facturación (Extensión — no desarrollable aún)
+# Facturación (Extensión obligatoria · Unidad de Ventas)
 
-> **Estado:** Este dominio corresponde a una **extensión futura** sobre el núcleo de Nexo (`REQ-5`). No forma parte del núcleo operativo ni debe exponerse como desarrollable todavía.
+> **Naturaleza:** **Facturación** pertenece al ecosistema de extensiones de Nexo (`dominio-5` / `REQ-5`), se incorpora de forma **obligatoria** y se comporta como una **unidad de Ventas**: trabaja directamente sobre una **venta realizada (`VENTA-N`)**, permitiendo agregar o completar información adicional de facturación **posterior a la venta** para mantener el flujo de cobro rápido y sin fricción.
 
 ## Reglas y restricciones
 
 - Debe existir un ID de operación autoincrementable con prefijos semánticos en español de una palabra (`FACTURA-N`, `ANULACION-N`).
 - Cada operación de facturación debe tener su propia tabla autónoma (`facturas`, `factura_items`, `anulaciones`).
 - Cada operación debe guardar los detalles de fecha y hora de forma autónoma.
-- Cada factura debe detallar los productos relacionados y su vinculación opcional a una venta origen (`VENTA-N`), así como los datos del receptor/cliente.
+- Cada factura debe detallar los productos relacionados, su vinculación opcional a una venta origen (`VENTA-N`), los datos del receptor/cliente y el **estilo de factura** aplicado.
 - **Sin eliminación (`VA-1`):** Una factura emitida nunca se elimina ni se sobrescribe destructivamente; su revocación se realiza exclusivamente mediante una operación de escritura de **anulación** referenciada a la factura origen.
 - Toda escritura pasa obligatoriamente por `ColaOperaciones` (`ADR-1`) y registra su entrada resumida (ID de operación, tipo, fecha y hora) en `registro_operaciones` (`dominio-1`).
 
 ## Qué es
 
-Dominio que expresa la emisión, consulta y anulación operativa de facturas comerciales dentro de Nexo, complementando el módulo de Ventas e Inventario (`dominio-1`).
+Dominio de la extensión obligatoria que expresa la emisión, consulta, anulación y personalización del estilo de facturas comerciales dentro de Nexo, integrándose con el flujo de **Cobrar** en Ventas (`Framer-1`).
 
 ### Operaciones soportadas
 
-- **Facturación:** emisión de factura y anulación de factura.
-- **Consulta visual:** listado y detalle de facturas emitidas (con estado `Emitida` o `Anulada`).
+- **Emisión de factura (`FACTURA-N`):** Directa desde el módulo de Facturación o automática al confirmar un cobro en Ventas cuando la casilla **"Imprimir factura"** está marcada.
+- **Consulta visual:** Listado de facturas emitidas con estado (`Emitida` | `Anulada`), cliente, venta origen, estilo, total, fecha y hora.
+- **Anulación de factura (`ANULACION-N`):** Registro de anulación con motivo referenciado a una factura emitida (cambia su estado a `Anulada` sin eliminarla).
+- **Selección de estilo de factura:** Permite escoger el estilo visual del comprobante; inicialmente cuenta con un único estilo (**Ticket Universal · Clásico Nexo**), diseñado para adaptarse tanto a rollo térmico de 80 mm como a impresoras estándar.
+- **Soporte de impresoras complementario:** Nexo no integra controladores ni protocolos propietarios de modelos específicos de impresora; delega la impresión al servicio del sistema operativo para mantener compatibilidad universal (impresoras térmicas de punto de venta o convencionales).
 
-### Datos mínimos de una factura
+### Datos mínimos y adicionales de una factura
 
 - ID de operación (`FACTURA-N`)
-- ID de venta origen (opcional, ej. `VENTA-1`)
-- Datos del cliente / receptor (nombre o razón social, documento/NIT opcional)
-- Detalle de productos (`ItemOperacion`: producto, cantidad, precio unitario)
-- Subtotal / total calculado
+- ID de venta realizada (`VENTA-N`) sobre la que opera
+- Datos adicionales del cliente / receptor (agregables posterior a la venta): nombre o razón social, documento/NIT, contacto (teléfono/correo/dirección) y notas de facturación
+- Estilo de factura aplicado (ej. `clasico` — **Clásico Nexo**)
+- Detalle de productos (`ItemOperacion`: producto, cantidad, precio unitario) heredados de la venta
+- Total calculado
 - Estado (`Emitida` | `Anulada`)
 - Fecha y hora
 
@@ -48,4 +53,4 @@ Dominio que expresa la emisión, consulta y anulación operativa de facturas com
 
 ## Qué no cubre "libertades"
 
-- No cubre contabilidad, libro mayor, declaraciones fiscales ni facturación electrónica certificada ante autoridades tributarias (DIAN u otros entes); estas capacidades podrán incorporarse en el futuro como módulos extensibles (`VA-1` / `REQ-5`).
+- No cubre contabilidad, libro mayor, declaraciones fiscales ni facturación electrónica certificada ante autoridades tributarias (DIAN u otros entes); estas capacidades podrán incorporarse en el futuro como extensiones adicionales (`VA-1` / `dominio-5`).

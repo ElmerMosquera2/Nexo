@@ -1,15 +1,21 @@
 #include "../bridge/ConfiguracionController.hpp"
 #include "../bridge/ExtensionesModel.hpp"
+#include "../bridge/FacturacionController.hpp"
+#include "../bridge/FacturasModel.hpp"
+#include "../bridge/ImpresionController.hpp"
 #include "../bridge/InventarioController.hpp"
 #include "../bridge/NotificacionesModel.hpp"
 #include "../bridge/OperacionesModel.hpp"
 #include "../bridge/ProductosModel.hpp"
 #include "../bridge/VentasController.hpp"
 #include "../core/ColaOperaciones.hpp"
+#include "../core/ModuloFacturacion.hpp"
 #include "../core/ModuloInventario.hpp"
 #include "../core/ModuloVentas.hpp"
 #include "../core/RegistroOperaciones.hpp"
 
+#include <QDir>
+#include <QFileInfo>
 #include <QSignalSpy>
 #include <QtTest/QtTest>
 #include <cstdio>
@@ -194,10 +200,10 @@ private slots:
             QSignalSpy spyOk(&cfg, &nexo::bridge::ConfiguracionController::operacionConfirmada);
             QSignalSpy spyErr(&cfg, &nexo::bridge::ConfiguracionController::errorOperacion);
 
-            cfg.setEscalaFuente(1.20);
-            QCOMPARE(cfg.escalaFuente(), 1.20);
+            cfg.setEscalaFuente(1.39); // base 18 px accesible
+            QCOMPARE(cfg.escalaFuente(), 1.39);
             cfg.setEscalaFuente(5.0); // clamp superior
-            QCOMPARE(cfg.escalaFuente(), 1.30);
+            QCOMPARE(cfg.escalaFuente(), 1.65);
 
             cfg.setNivelTransparencia(0.35);
             QCOMPARE(cfg.nivelTransparencia(), 0.35);
@@ -220,29 +226,120 @@ private slots:
         // Persistencia entre instancias
         {
             nexo::bridge::ConfiguracionController cfgRecargado(QStringLiteral("/tmp/nexo.db"), iniPath);
-            QCOMPARE(cfgRecargado.escalaFuente(), 1.30);
+            QCOMPARE(cfgRecargado.escalaFuente(), 1.65);
             QCOMPARE(cfgRecargado.nivelTransparencia(), 0.35);
             QVERIFY(cfgRecargado.reducirTransparencia());
             QCOMPARE(cfgRecargado.nombreComercio(), QStringLiteral("Tienda Nexo"));
         }
 
-        // Extensiones (REQ-5): Facturación no es activable (próximamente)
+        // Extensiones (REQ-5): Facturación es obligatoria (instalada, activa, no desactivable)
         {
             nexo::bridge::ExtensionesModel ext(iniPath);
-            QCOMPARE(ext.instaladasCount(), 2);
-            QCOMPARE(ext.activasCount(), 2);
+            QCOMPARE(ext.instaladasCount(), 3);
+            QCOMPARE(ext.activasCount(), 3);
 
-            // Intentar activar nexo.facturacion no tiene efecto
+            // Intentar desactivar la extensión obligatoria nexo.facturacion no tiene efecto
             ext.alternarActiva(QStringLiteral("nexo.facturacion"));
+            QCOMPARE(ext.activasCount(), 3);
+
+            // Alternar una instalada no obligatoria sí actualiza y persiste
+            ext.alternarActiva(QStringLiteral("nexo.paleta-comandos"));
             QCOMPARE(ext.activasCount(), 2);
 
-            // Alternar una instalada sí actualiza y persiste
-            ext.alternarActiva(QStringLiteral("nexo.paleta-comandos"));
-            QCOMPARE(ext.activasCount(), 1);
-
-            // Explorar muestra las extensiones futuras (incluyendo Facturación)
+            // Explorar muestra las extensiones futuras
             ext.setFiltroVista(2);
             QVERIFY(ext.rowCount() >= 1);
+        }
+
+        // Facturación sobre venta realizada + datos adicionales posteriores + impresión real (PDF)
+        {
+            const std::string dbFact = "/tmp/nexo_test_fact.db";
+            const QString pdfDir = QStringLiteral("/tmp/nexo_test_impresiones");
+            std::remove(dbFact.c_str());
+            std::remove((dbFact + "-wal").c_str());
+            std::remove((dbFact + "-shm").c_str());
+
+            nexo::core::ColaOperaciones cola(dbFact);
+            nexo::core::RegistroOperaciones registro(cola.db());
+            nexo::core::ModuloInventario modInv(cola);
+            nexo::core::ModuloVentas modVentas(cola);
+            nexo::core::ModuloFacturacion modFact(cola);
+
+            nexo::bridge::ProductosModel prodModel;
+            nexo::bridge::OperacionesModel opModel;
+            nexo::bridge::FacturasModel factModel;
+            nexo::bridge::ConfiguracionController cfgCtrl(QString::fromStdString(dbFact), iniPath);
+            nexo::bridge::InventarioController invCtrl(modInv, registro, prodModel, opModel);
+            nexo::bridge::VentasController ventasCtrl(modVentas, registro, prodModel, opModel);
+            nexo::bridge::FacturacionController factCtrl(modFact, modVentas, registro, factModel, opModel, iniPath);
+            nexo::bridge::ImpresionController impCtrl(modVentas, cfgCtrl, pdfDir, true);
+
+            QSignalSpy spyInv(&invCtrl, &nexo::bridge::InventarioController::inventarioActualizado);
+            QSignalSpy spyVenta(&ventasCtrl, &nexo::bridge::VentasController::operacionConfirmada);
+            QSignalSpy spyFact(&factCtrl, &nexo::bridge::FacturacionController::operacionConfirmada);
+            QSignalSpy spyComp(&factCtrl, &nexo::bridge::FacturacionController::facturaCompletada);
+
+            QCOMPARE(factCtrl.estilosDisponibles().size(), 1);
+            QCOMPARE(factCtrl.estiloSeleccionado(), QStringLiteral("clasico"));
+
+            invCtrl.ingresar({
+                {QStringLiteral("descripcion"), QStringLiteral("Panela")},
+                {QStringLiteral("marca"), QStringLiteral("Campo")},
+                {QStringLiteral("peso"), 1.0},
+                {QStringLiteral("precio"), 5000.0}
+            });
+            QVERIFY(spyInv.wait(2000));
+            const int idProd = prodModel.obtenerPorFila(0).value(QStringLiteral("idTabla")).toInt();
+
+            // 1. Realizar una venta rápida
+            ventasCtrl.agregarItem(idProd, QStringLiteral("Panela"), 2.0, 5000.0);
+            ventasCtrl.confirmarVenta();
+            QVERIFY(spyVenta.wait(2000));
+            QCOMPARE(spyVenta.takeFirst().at(0).toString(), QStringLiteral("VENTA-1"));
+
+            // 2. Facturación trabaja sobre la venta realizada agregando datos adicionales posteriores
+            factCtrl.recargar();
+            QCOMPARE(factCtrl.ventasRealizadas().size(), 1);
+            factCtrl.emitirSobreVenta(
+                QStringLiteral("VENTA-1"),
+                QStringLiteral("Cliente Prueba"),
+                QStringLiteral("12345"),
+                QStringLiteral("3001234567"),
+                QStringLiteral("Entrega en mostrador"));
+            QVERIFY(spyFact.wait(2000));
+            QCOMPARE(spyFact.takeFirst().at(0).toString(), QStringLiteral("FACTURA-1"));
+            QCOMPARE(factModel.rowCount(), 1);
+            QCOMPARE(factModel.data(factModel.index(0), nexo::bridge::FacturasModel::EstadoRole).toString(), QStringLiteral("Emitida"));
+            QCOMPARE(factModel.data(factModel.index(0), nexo::bridge::FacturasModel::ClienteContactoRole).toString(), QStringLiteral("3001234567"));
+
+            // 3. Completar / actualizar datos posteriores sobre la factura existente
+            factCtrl.completarFactura(
+                QStringLiteral("FACTURA-1"),
+                QStringLiteral("Cliente Actualizado"),
+                QStringLiteral("900999"),
+                QStringLiteral("cliente@nexo.co"),
+                QStringLiteral("Nota actualizada"));
+            QVERIFY(spyComp.wait(2000));
+            QCOMPARE(factModel.data(factModel.index(0), nexo::bridge::FacturasModel::ClienteNombreRole).toString(), QStringLiteral("Cliente Actualizado"));
+
+            // 4. Impresión real (generación de comprobante vía QPrinter)
+            const auto resumen = impCtrl.resumenParaImpresion(QStringLiteral("FACTURA-1"));
+            QVERIFY(resumen.value(QStringLiteral("encontrado")).toBool());
+            QVERIFY(impCtrl.imprimirOperacion(QStringLiteral("FACTURA-1")));
+            QVERIFY(QFileInfo::exists(pdfDir + QStringLiteral("/FACTURA-1.pdf")));
+            QVERIFY(impCtrl.imprimirOperacion(QStringLiteral("VENTA-1"), {{QStringLiteral("montoRecibido"), 20000.0}, {QStringLiteral("devuelta"), 10000.0}}));
+            QVERIFY(QFileInfo::exists(pdfDir + QStringLiteral("/VENTA-1.pdf")));
+
+            // 5. Anulación sin borrado
+            factCtrl.anularFactura(QStringLiteral("FACTURA-1"), QStringLiteral("Corrección"));
+            QVERIFY(spyFact.wait(2000));
+            QCOMPARE(spyFact.takeFirst().at(0).toString(), QStringLiteral("ANULACION-1"));
+            QCOMPARE(factModel.data(factModel.index(0), nexo::bridge::FacturasModel::EstadoRole).toString(), QStringLiteral("Anulada"));
+
+            QDir(pdfDir).removeRecursively();
+            std::remove(dbFact.c_str());
+            std::remove((dbFact + "-wal").c_str());
+            std::remove((dbFact + "-shm").c_str());
         }
 
         std::remove(iniPath.toStdString().c_str());

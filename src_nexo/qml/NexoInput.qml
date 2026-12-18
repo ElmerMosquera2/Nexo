@@ -6,10 +6,10 @@ TextField {
 
     property bool borderless: false
 
-    implicitHeight: borderless ? 44 : 36
+    implicitHeight: borderless ? Math.max(44, Theme.fs16 + 22) : Math.max(36, Theme.fs13 + 22)
     leftPadding: borderless ? 16 : 12
     rightPadding: borderless ? 16 : 12
-    font.pixelSize: borderless ? Theme.fs(16) : Theme.fs(13)
+    font.pixelSize: borderless ? Theme.fs16 : Theme.fs13
     font.weight: Font.Normal
     color: Theme.lab
     placeholderTextColor: Theme.lab2

@@ -9,13 +9,18 @@ Item {
     required property int submodulo
 
     signal irAInventarioIngreso()
+    signal solicitarImpresion(string idOperacion)
+    signal devolucionSolicitada(string idVentaOrigen, bool imprimirComprobante)
 
+    property bool imprimirDevolucion: true
     readonly property bool esDevolucion: submodulo === 1
 
     function tonoTipoOperacion(tipo) {
         if (tipo === "Venta") return "accent"
         if (tipo === "Devolucion") return "warning"
         if (tipo === "Ingreso") return "success"
+        if (tipo === "Factura") return "accent"
+        if (tipo === "Anulacion") return "error"
         if (tipo === "Actualizacion") return "neutral"
         return "neutral"
     }
@@ -23,6 +28,7 @@ Item {
     function etiquetaTipoOperacion(tipo) {
         if (tipo === "Devolucion") return qsTr("Devolución")
         if (tipo === "Actualizacion") return qsTr("Actualización")
+        if (tipo === "Anulacion") return qsTr("Anulación")
         return tipo
     }
 
@@ -112,7 +118,7 @@ Item {
                                         required property int index
 
                                         Layout.fillWidth: true
-                                        implicitHeight: 56
+                                        implicitHeight: Math.max(56, prodRowInner.implicitHeight + 18)
 
                                         Rectangle {
                                             anchors.fill: parent
@@ -142,6 +148,7 @@ Item {
                                         }
 
                                         RowLayout {
+                                            id: prodRowInner
                                             anchors.fill: parent
                                             anchors.leftMargin: 14
                                             anchors.rightMargin: 12
@@ -155,7 +162,7 @@ Item {
 
                                                 Text {
                                                     text: prodRow.descripcion + (prodRow.marca.length > 0 ? " · " + prodRow.marca : "")
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs13
                                                     font.weight: Font.Medium
                                                     color: Theme.lab
                                                     elide: Text.ElideRight
@@ -166,7 +173,7 @@ Item {
                                                     text: (prodRow.idProducto.length > 0 ? prodRow.idProducto : ("#" + prodRow.idTabla))
                                                           + " · " + Theme.formatoCOP(prodRow.precio)
                                                           + (prodRow.peso > 0 ? " · " + prodRow.peso.toFixed(2) + " kg" : "")
-                                                    font.pixelSize: 12
+                                                    font.pixelSize: Theme.fs12
                                                     font.weight: Font.Normal
                                                     font.features: ({ "tnum": 1 })
                                                     color: Theme.lab2
@@ -203,7 +210,7 @@ Item {
                                     text: campoBusquedaVenta.text.length > 0
                                           ? qsTr("No se encontraron productos para esa búsqueda.")
                                           : qsTr("No hay productos registrados en el inventario.")
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fs13
                                     font.weight: Font.Normal
                                     color: Theme.lab2
                                 }
@@ -221,9 +228,9 @@ Item {
                 }
             }
 
-            // Columna derecha: Ticket de venta / devolución (opaco, ancho 250–260, sección 4 y 6)
+            // Columna derecha: Ticket de venta / devolución (opaco, ancho adaptable a fuente)
             Item {
-                Layout.preferredWidth: 264
+                Layout.preferredWidth: Math.round(264 * Math.max(1.0, Theme.escalaFuente * 0.92))
                 Layout.fillHeight: true
                 Layout.rightMargin: 16
 
@@ -249,7 +256,7 @@ Item {
                             Text {
                                 Layout.fillWidth: true
                                 text: root.esDevolucion ? qsTr("Ticket de devolución") : qsTr("Ticket de venta")
-                                font.pixelSize: 15
+                                font.pixelSize: Theme.fs15
                                 font.weight: Font.DemiBold
                                 color: Theme.lab
                                 elide: Text.ElideRight
@@ -271,7 +278,7 @@ Item {
 
                             Text {
                                 text: qsTr("Venta de origen")
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fs12
                                 font.weight: Font.Medium
                                 color: Theme.lab2
                             }
@@ -303,7 +310,7 @@ Item {
 
                                 delegate: Item {
                                     width: ListView.view.width
-                                    height: 60
+                                    height: Math.max(60, ticketRowInner.implicitHeight + 16)
 
                                     Rectangle {
                                         visible: index > 0
@@ -315,6 +322,7 @@ Item {
                                     }
 
                                     ColumnLayout {
+                                        id: ticketRowInner
                                         anchors.fill: parent
                                         anchors.topMargin: 8
                                         anchors.bottomMargin: 8
@@ -327,7 +335,7 @@ Item {
                                             Text {
                                                 Layout.fillWidth: true
                                                 text: modelData.cantidad + " × " + modelData.descripcion
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs13
                                                 font.weight: Font.Medium
                                                 color: Theme.lab
                                                 elide: Text.ElideRight
@@ -335,7 +343,7 @@ Item {
 
                                             Text {
                                                 text: Theme.formatoCOP(modelData.subtotal)
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs13
                                                 font.weight: Font.Medium
                                                 font.features: ({ "tnum": 1 })
                                                 color: Theme.lab
@@ -349,7 +357,7 @@ Item {
                                             Text {
                                                 Layout.fillWidth: true
                                                 text: Theme.formatoCOP(modelData.precioUnitario) + qsTr(" c/u")
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fs11
                                                 font.weight: Font.Normal
                                                 font.features: ({ "tnum": 1 })
                                                 color: Theme.lab2
@@ -357,8 +365,8 @@ Item {
 
                                             NexoButton {
                                                 variant: "row"
-                                                implicitWidth: 26
-                                                implicitHeight: 22
+                                                implicitWidth: Math.max(28, Theme.fs13 + 16)
+                                                implicitHeight: Math.max(24, Theme.fs13 + 10)
                                                 leftPadding: 0
                                                 rightPadding: 0
                                                 text: "−"
@@ -368,8 +376,8 @@ Item {
 
                                             NexoButton {
                                                 variant: "row"
-                                                implicitWidth: 26
-                                                implicitHeight: 22
+                                                implicitWidth: Math.max(28, Theme.fs13 + 16)
+                                                implicitHeight: Math.max(24, Theme.fs13 + 10)
                                                 leftPadding: 0
                                                 rightPadding: 0
                                                 text: "+"
@@ -388,13 +396,13 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.WordWrap
                                 text: qsTr("Aún no hay productos. Agrega uno de la lista.")
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs13
                                 font.weight: Font.Normal
                                 color: Theme.lab2
                             }
                         }
 
-                        // Separador de 0,5 px y total en 22/600 con cifras tabulares (sección 3 y 6)
+                        // Separador de 0,5 px y total con cifras tabulares
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 1 / Math.max(1, Screen.devicePixelRatio)
@@ -406,7 +414,7 @@ Item {
 
                             Text {
                                 text: qsTr("Total")
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs13
                                 font.weight: Font.Medium
                                 color: Theme.lab2
                             }
@@ -415,10 +423,60 @@ Item {
 
                             Text {
                                 text: Theme.formatoCOP(ventasController.total)
-                                font.pixelSize: 22
+                                font.pixelSize: Theme.fs22
                                 font.weight: Font.DemiBold
                                 font.features: ({ "tnum": 1 })
                                 color: Theme.lab
+                            }
+                        }
+
+                        // Opción de imprimir comprobante de devolución (marcada por defecto)
+                        Item {
+                            visible: root.esDevolucion
+                            Layout.fillWidth: true
+                            implicitHeight: Math.max(32, devImpRow.implicitHeight + 6)
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.CheckBox
+                            Accessible.name: qsTr("Imprimir comprobante de devolución")
+                            Accessible.checked: root.imprimirDevolucion
+                            Keys.onSpacePressed: root.imprimirDevolucion = !root.imprimirDevolucion
+
+                            RowLayout {
+                                id: devImpRow
+                                anchors.fill: parent
+                                spacing: 8
+
+                                Rectangle {
+                                    Layout.preferredWidth: 18
+                                    Layout.preferredHeight: 18
+                                    radius: 5
+                                    color: root.imprimirDevolucion ? Theme.accent : "transparent"
+                                    border.width: root.imprimirDevolucion ? 0 : 1.5
+                                    border.color: Theme.lab2
+
+                                    NexoIcon {
+                                        anchors.centerIn: parent
+                                        visible: root.imprimirDevolucion
+                                        width: 12
+                                        height: 12
+                                        name: "check"
+                                        color: Theme.accentText
+                                    }
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: qsTr("Imprimir comprobante")
+                                    font.pixelSize: Theme.fs12
+                                    font.weight: Font.Medium
+                                    color: Theme.lab
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.imprimirDevolucion = !root.imprimirDevolucion
                             }
                         }
 
@@ -427,10 +485,9 @@ Item {
                             visible: root.esDevolucion
                             variant: "accent"
                             Layout.fillWidth: true
-                            implicitHeight: 38
                             enabled: ventasController.items.length > 0
                             text: qsTr("Registrar devolución")
-                            onClicked: ventasController.confirmarDevolucion(campoIdVentaOrigen.text)
+                            onClicked: root.devolucionSolicitada(campoIdVentaOrigen.text, root.imprimirDevolucion)
                         }
                     }
                 }
@@ -458,7 +515,7 @@ Item {
 
                     Text {
                         text: qsTr("Consulta de productos")
-                        font.pixelSize: 20
+                        font.pixelSize: Theme.fs20
                         font.weight: Font.DemiBold
                         font.letterSpacing: -0.3
                         color: Theme.lab
@@ -466,7 +523,7 @@ Item {
 
                     Text {
                         text: qsTr("Busca por descripción o ID y registra la operación de consulta.")
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs13
                         font.weight: Font.Normal
                         color: Theme.lab2
                     }
@@ -475,11 +532,12 @@ Item {
                 // Barra de búsqueda y registro en tarjeta opaca
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 64
+                    implicitHeight: consultaBarRow.implicitHeight + 28
                     radius: Theme.radiusCard
                     color: Theme.card
 
                     RowLayout {
+                        id: consultaBarRow
                         anchors.fill: parent
                         anchors.margins: 14
                         spacing: 10
@@ -538,7 +596,7 @@ Item {
                                 required property int index
 
                                 Layout.fillWidth: true
-                                implicitHeight: 54
+                                implicitHeight: Math.max(54, consultaRowInner.implicitHeight + 18)
 
                                 Rectangle {
                                     visible: index > 0
@@ -551,6 +609,7 @@ Item {
                                 }
 
                                 RowLayout {
+                                    id: consultaRowInner
                                     anchors.fill: parent
                                     anchors.leftMargin: 14
                                     anchors.rightMargin: 12
@@ -564,7 +623,7 @@ Item {
 
                                         Text {
                                             text: descripcion + (marca.length > 0 ? " · " + marca : "")
-                                            font.pixelSize: 13
+                                            font.pixelSize: Theme.fs13
                                             font.weight: Font.Medium
                                             color: Theme.lab
                                             elide: Text.ElideRight
@@ -575,7 +634,7 @@ Item {
                                             text: "#" + idTabla
                                                   + (idProducto.length > 0 ? " · " + idProducto : qsTr(" · Sin ID"))
                                                   + " · " + peso.toFixed(2) + " kg"
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fs12
                                             font.weight: Font.Normal
                                             font.features: ({ "tnum": 1 })
                                             color: Theme.lab2
@@ -586,7 +645,7 @@ Item {
 
                                     Text {
                                         text: Theme.formatoCOP(precio)
-                                        font.pixelSize: 13
+                                        font.pixelSize: Theme.fs13
                                         font.weight: Font.DemiBold
                                         font.features: ({ "tnum": 1 })
                                         color: Theme.lab
@@ -600,7 +659,7 @@ Item {
                         anchors.centerIn: parent
                         visible: listaConsulta.count === 0
                         text: qsTr("No hay productos que coincidan con la consulta.")
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs13
                         color: Theme.lab2
                     }
                 }
@@ -632,7 +691,7 @@ Item {
 
                         Text {
                             text: qsTr("Registro general de operaciones")
-                            font.pixelSize: 20
+                            font.pixelSize: Theme.fs20
                             font.weight: Font.DemiBold
                             font.letterSpacing: -0.3
                             color: Theme.lab
@@ -640,7 +699,7 @@ Item {
 
                         Text {
                             text: qsTr("Resumen cronológico de operaciones confirmadas (ID, tipo, fecha y hora).")
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs13
                             font.weight: Font.Normal
                             color: Theme.lab2
                         }
@@ -679,7 +738,7 @@ Item {
                                 required property int index
 
                                 Layout.fillWidth: true
-                                implicitHeight: 48
+                                implicitHeight: Math.max(48, histRowInner.implicitHeight + 18)
 
                                 Rectangle {
                                     visible: index > 0
@@ -692,6 +751,7 @@ Item {
                                 }
 
                                 RowLayout {
+                                    id: histRowInner
                                     anchors.fill: parent
                                     anchors.leftMargin: 14
                                     anchors.rightMargin: 12
@@ -700,7 +760,7 @@ Item {
                                     Text {
                                         Layout.fillWidth: true
                                         text: idOperacion
-                                        font.pixelSize: 13
+                                        font.pixelSize: Theme.fs13
                                         font.weight: Font.Medium
                                         font.features: ({ "tnum": 1 })
                                         color: Theme.lab
@@ -712,23 +772,29 @@ Item {
                                     }
 
                                     Text {
-                                        Layout.preferredWidth: 88
+                                        Layout.preferredWidth: Math.round(92 * Math.max(1.0, Theme.escalaFuente))
                                         horizontalAlignment: Text.AlignRight
                                         text: fecha
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fs12
                                         font.weight: Font.Normal
                                         font.features: ({ "tnum": 1 })
                                         color: Theme.lab2
                                     }
 
                                     Text {
-                                        Layout.preferredWidth: 64
+                                        Layout.preferredWidth: Math.round(68 * Math.max(1.0, Theme.escalaFuente))
                                         horizontalAlignment: Text.AlignRight
                                         text: hora
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fs12
                                         font.weight: Font.Normal
                                         font.features: ({ "tnum": 1 })
                                         color: Theme.lab2
+                                    }
+
+                                    NexoButton {
+                                        variant: "row"
+                                        text: qsTr("Imprimir")
+                                        onClicked: root.solicitarImpresion(idOperacion)
                                     }
                                 }
                             }
@@ -739,7 +805,7 @@ Item {
                         anchors.centerIn: parent
                         visible: listaHistorial.count === 0
                         text: qsTr("Aún no se han registrado operaciones.")
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs13
                         color: Theme.lab2
                     }
                 }

@@ -29,6 +29,19 @@ void ExtensionesModel::inicializarCatalogo() {
 
     todas_ = {
         ExtensionInfo{
+            QStringLiteral("nexo.facturacion"),
+            QStringLiteral("Facturación"),
+            QStringLiteral("0.1.0"),
+            QStringLiteral("Extensión obligatoria de emisión, consulta, anulación y selección de estilo de facturas comerciales."),
+            QStringLiteral("Comercial"),
+            QStringLiteral("Nexo"),
+            true,
+            true,
+            true,
+            true,
+            true
+        },
+        ExtensionInfo{
             QStringLiteral("nexo.paleta-comandos"),
             QStringLiteral("Paleta de comandos"),
             QStringLiteral("0.1.0"),
@@ -38,30 +51,20 @@ void ExtensionesModel::inicializarCatalogo() {
             true,
             settings->value(QStringLiteral("extensiones/nexo.paleta-comandos"), true).toBool(),
             true,
-            true
+            true,
+            false
         },
         ExtensionInfo{
             QStringLiteral("nexo.atajos-teclado"),
             QStringLiteral("Atajos operativos"),
             QStringLiteral("0.1.0"),
-            QStringLiteral("Navegación rápida por módulos y pestañas mediante Ctrl+1…4 y Alt+1…4."),
+            QStringLiteral("Navegación rápida por módulos y pestañas mediante Ctrl+1…5 y Alt+1…4."),
             QStringLiteral("Productividad"),
             QStringLiteral("Nexo Core"),
             true,
             settings->value(QStringLiteral("extensiones/nexo.atajos-teclado"), true).toBool(),
             true,
-            true
-        },
-        ExtensionInfo{
-            QStringLiteral("nexo.facturacion"),
-            QStringLiteral("Facturación"),
-            QStringLiteral("0.1.0-propuesta"),
-            QStringLiteral("Emisión, consulta y anulación de facturas comerciales (extensión futura, no desarrollable aún)."),
-            QStringLiteral("Comercial"),
-            QStringLiteral("Nexo"),
-            false,
-            false,
-            false,
+            true,
             false
         },
         ExtensionInfo{
@@ -71,6 +74,7 @@ void ExtensionesModel::inicializarCatalogo() {
             QStringLiteral("Exportación de catálogo de inventario e historial general a archivos CSV (próximamente)."),
             QStringLiteral("Reportes"),
             QStringLiteral("Nexo"),
+            false,
             false,
             false,
             false,
@@ -100,6 +104,7 @@ QVariant ExtensionesModel::data(const QModelIndex& index, int role) const {
         case ActivaRole: return ext.activa;
         case IntegradaRole: return ext.esIntegrada;
         case DisponibleRole: return ext.disponible;
+        case ObligatoriaRole: return ext.obligatoria;
         default: return {};
     }
 }
@@ -115,7 +120,8 @@ QHash<int, QByteArray> ExtensionesModel::roleNames() const {
         {InstaladaRole, "instalada"},
         {ActivaRole, "activa"},
         {IntegradaRole, "esIntegrada"},
-        {DisponibleRole, "disponible"}
+        {DisponibleRole, "disponible"},
+        {ObligatoriaRole, "obligatoria"}
     };
 }
 
@@ -159,7 +165,7 @@ int ExtensionesModel::activasCount() const {
 void ExtensionesModel::alternarActiva(const QString& id) {
     for (size_t i = 0; i < todas_.size(); ++i) {
         if (todas_[i].id == id) {
-            if (!todas_[i].instalada || !todas_[i].disponible) {
+            if (!todas_[i].instalada || !todas_[i].disponible || todas_[i].obligatoria) {
                 return;
             }
             todas_[i].activa = !todas_[i].activa;

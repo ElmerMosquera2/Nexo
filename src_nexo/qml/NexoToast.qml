@@ -17,7 +17,7 @@ Item {
 
     z: 80
     width: Math.min(parent ? parent.width - 48 : 360, toastLabel.implicitWidth + 36)
-    height: 38
+    height: Math.max(38, toastLabel.implicitHeight + 18)
     x: parent ? Math.round((parent.width - width) / 2) : 0
     y: parent ? (activo ? parent.height - height - 20 : parent.height + 16) : 0
     opacity: activo ? 1.0 : 0.0
@@ -60,7 +60,7 @@ Item {
         id: toastLabel
         anchors.centerIn: parent
         text: root.mensaje
-        font.pixelSize: 13
+        font.pixelSize: Theme.fs13
         font.weight: Font.Medium
         color: Theme.lab
     }

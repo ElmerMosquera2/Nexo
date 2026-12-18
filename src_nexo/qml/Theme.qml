@@ -13,8 +13,20 @@ QtObject {
     // ─────────────────────── Accesibilidad y personalización (dominio-4) ───────────────────────
     property bool reducirTransparencia: false
     property bool reducirMovimiento: false
-    property real escalaFuente: 1.0          // 0.85 .. 1.30 (mínimo legible 11 px)
+    property real escalaFuente: 1.0          // 0.85 (11 px) .. 1.65 (21 px); 1.39 = 18 px accesible
     property real nivelTransparencia: 0.72   // 0.0 (opaco) .. 1.0 (máxima transparencia)
+
+    // Tokens reactivos de tamaño de fuente (garantizan notificación QML/AOT en todas las vistas)
+    readonly property int fs11: Math.max(11, Math.round(11 * escalaFuente))
+    readonly property int fs12: Math.max(11, Math.round(12 * escalaFuente))
+    readonly property int fs13: Math.max(11, Math.round(13 * escalaFuente))
+    readonly property int fs15: Math.max(11, Math.round(15 * escalaFuente))
+    readonly property int fs16: Math.max(11, Math.round(16 * escalaFuente))
+    readonly property int fs17: Math.max(11, Math.round(17 * escalaFuente))
+    readonly property int fs20: Math.max(11, Math.round(20 * escalaFuente))
+    readonly property int fs22: Math.max(11, Math.round(22 * escalaFuente))
+    readonly property int fs26: Math.max(11, Math.round(26 * escalaFuente))
+    readonly property int fuenteBasePx: fs13
 
     // ─────────────────────── Presets de acento (sección 2.2) ───────────────────────
     // 0 = Azul, 1 = Verde, 2 = Naranja, 3 = Rosa, 4 = Violeta
@@ -77,16 +89,16 @@ QtObject {
     property color glassRim1: lightMode ? Qt.rgba(1, 1, 1, 0.70)
                                         : Qt.rgba(1, 1, 1, 0.28)
 
-    // ─────────────────────── Forma y espacio (sección 4) ───────────────────────
+    // ─────────────────────── Forma y espacio (sección 4 + contenedores adaptativos) ───────────────────────
     readonly property int radiusWindow: 16
     readonly property int radiusPalette: 20
-    readonly property int radiusTopBar: 24
+    readonly property int topBarHeight: Math.max(48, Math.round(fs13 * 2.4 + 16))
+    readonly property int radiusTopBar: Math.round(topBarHeight / 2)
     readonly property int radiusCard: 12
     readonly property int radiusNavRow: 10
     readonly property int radiusPill: 99
     readonly property int colSpacing: 14
-    readonly property int topBarHeight: 48
-    readonly property int contentTopMargin: 76
+    readonly property int contentTopMargin: topBarHeight + 28
 
     // ─────────────────────── Movimiento (sección 7) ───────────────────────
     readonly property int animFast: reducirMovimiento ? 0 : 150

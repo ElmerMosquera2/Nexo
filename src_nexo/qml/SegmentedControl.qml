@@ -14,9 +14,10 @@ Item {
     readonly property int count: model ? model.length : 0
     readonly property int trackPadding: 2
     readonly property real segmentWidth: count > 0 ? (width - trackPadding * 2) / count : 0
+    readonly property int anchoPorSegmento: Math.max(92, Math.round(Theme.fs13 * 7.6) + 18)
 
-    implicitHeight: 32
-    implicitWidth: Math.max(180, count * 92 + trackPadding * 2)
+    implicitHeight: Math.max(32, Theme.fs13 + 18 + trackPadding * 2)
+    implicitWidth: Math.max(180, count * anchoPorSegmento + trackPadding * 2)
 
     // Pista cápsula en color fill (sección 6: Control segmentado)
     Rectangle {
@@ -114,7 +115,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: segItem.modelData.titulo
-                    font.pixelSize: Theme.fs(13)
+                    font.pixelSize: Theme.fs13
                     font.weight: Font.Medium
                     color: segItem.activo ? Theme.lab : Theme.lab2
 

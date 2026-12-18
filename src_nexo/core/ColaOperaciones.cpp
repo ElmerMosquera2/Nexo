@@ -146,9 +146,46 @@ void ColaOperaciones::crearEsquema() {
             hora TEXT NOT NULL,
             FOREIGN KEY(id_tabla_producto) REFERENCES productos(id_tabla)
         );
+
+        CREATE TABLE IF NOT EXISTS facturas (
+            id_operacion TEXT PRIMARY KEY,
+            id_venta_origen TEXT,
+            cliente_nombre TEXT NOT NULL,
+            cliente_documento TEXT,
+            cliente_contacto TEXT,
+            notas TEXT,
+            estilo TEXT NOT NULL,
+            total REAL NOT NULL,
+            estado TEXT NOT NULL,
+            fecha TEXT NOT NULL,
+            hora TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS factura_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id_operacion TEXT NOT NULL,
+            id_tabla_producto INTEGER NOT NULL,
+            cantidad REAL NOT NULL,
+            precio_unitario REAL NOT NULL,
+            FOREIGN KEY(id_operacion) REFERENCES facturas(id_operacion),
+            FOREIGN KEY(id_tabla_producto) REFERENCES productos(id_tabla)
+        );
+
+        CREATE TABLE IF NOT EXISTS anulaciones (
+            id_operacion TEXT PRIMARY KEY,
+            id_factura_origen TEXT NOT NULL,
+            motivo TEXT NOT NULL,
+            fecha TEXT NOT NULL,
+            hora TEXT NOT NULL,
+            FOREIGN KEY(id_factura_origen) REFERENCES facturas(id_operacion)
+        );
     )SQL";
 
     ejecutarSql(schemaSql);
+
+    // Migración segura para bases existentes sin columnas adicionales de facturación
+    sqlite3_exec(db_, "ALTER TABLE facturas ADD COLUMN cliente_contacto TEXT;", nullptr, nullptr, nullptr);
+    sqlite3_exec(db_, "ALTER TABLE facturas ADD COLUMN notas TEXT;", nullptr, nullptr, nullptr);
 }
 
 void ColaOperaciones::ejecutarSql(const char* sql) {
@@ -423,6 +460,169 @@ std::string ColaOperaciones::procesarComando(const ComandoOperacion& cmd) {
                 sqlite3_finalize(stmt);
             }
             registrarGeneral(idOp, TipoOperacion::Actualizacion);
+            return idOp;
+        },
+        [&](const OperacionFactura& op) -> std::string {
+            const std::string idOp = registro.generarId(TipoOperacion::Factura);
+            double total = 0.0;
+            for (const auto& item : op.items) {
+                total += item.cantidad * item.precioUnitario;
+            }
+            {
+                sqlite3_stmt* stmt = nullptr;
+                const char* sql =
+                    "INSERT INTO facturas (id_operacion, id_venta_origen, cliente_nombre, cliente_documento, cliente_contacto, notas, estilo, total, estado, fecha, hora) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Emitida', ?, ?);";
+                if (sqlite3_prepare_v2(db_, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_bind_text(stmt, 1, idOp.c_str(), -1, SQLITE_TRANSIENT);
+                if (!op.idVentaOrigen.empty()) {
+                    sqlite3_bind_text(stmt, 2, op.idVentaOrigen.c_str(), -1, SQLITE_TRANSIENT);
+                } else {
+                    sqlite3_bind_null(stmt, 2);
+                }
+                sqlite3_bind_text(stmt, 3, op.clienteNombre.c_str(), -1, SQLITE_TRANSIENT);
+                if (!op.clienteDocumento.empty()) {
+                    sqlite3_bind_text(stmt, 4, op.clienteDocumento.c_str(), -1, SQLITE_TRANSIENT);
+                } else {
+                    sqlite3_bind_null(stmt, 4);
+                }
+                if (!op.clienteContacto.empty()) {
+                    sqlite3_bind_text(stmt, 5, op.clienteContacto.c_str(), -1, SQLITE_TRANSIENT);
+                } else {
+                    sqlite3_bind_null(stmt, 5);
+                }
+                if (!op.notas.empty()) {
+                    sqlite3_bind_text(stmt, 6, op.notas.c_str(), -1, SQLITE_TRANSIENT);
+                } else {
+                    sqlite3_bind_null(stmt, 6);
+                }
+                const std::string estilo = op.estilo.empty() ? "clasico" : op.estilo;
+                sqlite3_bind_text(stmt, 7, estilo.c_str(), -1, SQLITE_TRANSIENT);
+                sqlite3_bind_double(stmt, 8, total);
+                sqlite3_bind_text(stmt, 9, fecha.c_str(), -1, SQLITE_TRANSIENT);
+                sqlite3_bind_text(stmt, 10, hora.c_str(), -1, SQLITE_TRANSIENT);
+                if (sqlite3_step(stmt) != SQLITE_DONE) {
+                    sqlite3_finalize(stmt);
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_finalize(stmt);
+            }
+            for (const auto& item : op.items) {
+                sqlite3_stmt* stmt = nullptr;
+                if (sqlite3_prepare_v2(db_, "INSERT INTO factura_items (id_operacion, id_tabla_producto, cantidad, precio_unitario) VALUES (?, ?, ?, ?);", -1, &stmt, nullptr) != SQLITE_OK) {
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_bind_text(stmt, 1, idOp.c_str(), -1, SQLITE_TRANSIENT);
+                sqlite3_bind_int(stmt, 2, item.idTablaProducto);
+                sqlite3_bind_double(stmt, 3, item.cantidad);
+                sqlite3_bind_double(stmt, 4, item.precioUnitario);
+                if (sqlite3_step(stmt) != SQLITE_DONE) {
+                    sqlite3_finalize(stmt);
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_finalize(stmt);
+            }
+            registrarGeneral(idOp, TipoOperacion::Factura);
+            return idOp;
+        },
+        [&](const OperacionCompletarFactura& op) -> std::string {
+            {
+                sqlite3_stmt* stmt = nullptr;
+                if (sqlite3_prepare_v2(db_, "SELECT 1 FROM facturas WHERE id_operacion = ?;", -1, &stmt, nullptr) != SQLITE_OK) {
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_bind_text(stmt, 1, op.idFactura.c_str(), -1, SQLITE_TRANSIENT);
+                if (sqlite3_step(stmt) != SQLITE_ROW) {
+                    sqlite3_finalize(stmt);
+                    throw std::runtime_error("No existe la factura indicada: " + op.idFactura);
+                }
+                sqlite3_finalize(stmt);
+            }
+            {
+                sqlite3_stmt* stmt = nullptr;
+                const char* sql =
+                    "UPDATE facturas SET cliente_nombre = ?, cliente_documento = ?, cliente_contacto = ?, notas = ?, estilo = ? "
+                    "WHERE id_operacion = ?;";
+                if (sqlite3_prepare_v2(db_, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_bind_text(stmt, 1, op.clienteNombre.c_str(), -1, SQLITE_TRANSIENT);
+                if (!op.clienteDocumento.empty()) {
+                    sqlite3_bind_text(stmt, 2, op.clienteDocumento.c_str(), -1, SQLITE_TRANSIENT);
+                } else {
+                    sqlite3_bind_null(stmt, 2);
+                }
+                if (!op.clienteContacto.empty()) {
+                    sqlite3_bind_text(stmt, 3, op.clienteContacto.c_str(), -1, SQLITE_TRANSIENT);
+                } else {
+                    sqlite3_bind_null(stmt, 3);
+                }
+                if (!op.notas.empty()) {
+                    sqlite3_bind_text(stmt, 4, op.notas.c_str(), -1, SQLITE_TRANSIENT);
+                } else {
+                    sqlite3_bind_null(stmt, 4);
+                }
+                const std::string estilo = op.estilo.empty() ? "clasico" : op.estilo;
+                sqlite3_bind_text(stmt, 5, estilo.c_str(), -1, SQLITE_TRANSIENT);
+                sqlite3_bind_text(stmt, 6, op.idFactura.c_str(), -1, SQLITE_TRANSIENT);
+                if (sqlite3_step(stmt) != SQLITE_DONE) {
+                    sqlite3_finalize(stmt);
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_finalize(stmt);
+            }
+            return op.idFactura;
+        },
+        [&](const OperacionAnulacion& op) -> std::string {
+            {
+                sqlite3_stmt* stmt = nullptr;
+                if (sqlite3_prepare_v2(db_, "SELECT estado FROM facturas WHERE id_operacion = ?;", -1, &stmt, nullptr) != SQLITE_OK) {
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_bind_text(stmt, 1, op.idFacturaOrigen.c_str(), -1, SQLITE_TRANSIENT);
+                if (sqlite3_step(stmt) != SQLITE_ROW) {
+                    sqlite3_finalize(stmt);
+                    throw std::runtime_error("No existe la factura indicada: " + op.idFacturaOrigen);
+                }
+                const auto* estText = sqlite3_column_text(stmt, 0);
+                const std::string estadoActual = estText ? reinterpret_cast<const char*>(estText) : "";
+                sqlite3_finalize(stmt);
+                if (estadoActual == "Anulada") {
+                    throw std::runtime_error("La factura ya se encuentra anulada: " + op.idFacturaOrigen);
+                }
+            }
+            const std::string idOp = registro.generarId(TipoOperacion::Anulacion);
+            {
+                sqlite3_stmt* stmt = nullptr;
+                if (sqlite3_prepare_v2(db_, "INSERT INTO anulaciones (id_operacion, id_factura_origen, motivo, fecha, hora) VALUES (?, ?, ?, ?, ?);", -1, &stmt, nullptr) != SQLITE_OK) {
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_bind_text(stmt, 1, idOp.c_str(), -1, SQLITE_TRANSIENT);
+                sqlite3_bind_text(stmt, 2, op.idFacturaOrigen.c_str(), -1, SQLITE_TRANSIENT);
+                sqlite3_bind_text(stmt, 3, op.motivo.c_str(), -1, SQLITE_TRANSIENT);
+                sqlite3_bind_text(stmt, 4, fecha.c_str(), -1, SQLITE_TRANSIENT);
+                sqlite3_bind_text(stmt, 5, hora.c_str(), -1, SQLITE_TRANSIENT);
+                if (sqlite3_step(stmt) != SQLITE_DONE) {
+                    sqlite3_finalize(stmt);
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_finalize(stmt);
+            }
+            {
+                sqlite3_stmt* stmt = nullptr;
+                if (sqlite3_prepare_v2(db_, "UPDATE facturas SET estado = 'Anulada' WHERE id_operacion = ?;", -1, &stmt, nullptr) != SQLITE_OK) {
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_bind_text(stmt, 1, op.idFacturaOrigen.c_str(), -1, SQLITE_TRANSIENT);
+                if (sqlite3_step(stmt) != SQLITE_DONE) {
+                    sqlite3_finalize(stmt);
+                    throw std::runtime_error(sqlite3_errmsg(db_));
+                }
+                sqlite3_finalize(stmt);
+            }
+            registrarGeneral(idOp, TipoOperacion::Anulacion);
             return idOp;
         }
     }, cmd.payload);

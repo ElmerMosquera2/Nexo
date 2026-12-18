@@ -1,11 +1,11 @@
 ---
 tipo: "req"
 id: "REQ-4"
-version: 0.2
+version: 0.3
 framer: "framer-0"
 dominio: "dominio-4"
 adr: "adr-2"
-descripcion: "Sección de Configuración (unidad de identidad): tamaño de fuente, transparencia, apariencia, comercio y sistema"
+descripcion: "Sección de Configuración (unidad de identidad): tamaño de fuente accesible (18 px+), transparencia, apariencia, comercio y sistema"
 estado: "borrador"
 ---
 
@@ -40,6 +40,7 @@ Este requerimiento define una **Sección de Configuración** dedicada, accesible
 
 - La sección **Configuración** es accesible desde la barra lateral y mediante el atajo `Ctrl+,`.
 - Activar **Reducir transparencia** o **Reducir movimiento** desde Configuración actualiza la interfaz al instante y persiste entre sesiones.
+- El ajuste de tamaño de fuente alcanza al menos una fuente base de **18 px** (y hasta 20 px) con preset accesible, y todos los contenedores (barra lateral, barra superior, segmentado, filas y botones) se redimensionan dinámicamente sin recortar texto ni opciones.
 - Los 5 colores de acento y los 3 modos de tema funcionan y persisten entre reinicios.
 - La pestaña **Comercio** guarda y recarga los datos del establecimiento, validando campos obligatorios y notificando por `REQ-3`.
 - La pestaña **Sistema** muestra la ruta real de `nexo.db` y el estado de seguridad definido en `ADR-1`.

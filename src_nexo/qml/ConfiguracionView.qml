@@ -95,7 +95,7 @@ Item {
 
                         Text {
                             text: qsTr("Configuración")
-                            font.pixelSize: Theme.fs(26)
+                            font.pixelSize: Theme.fs26
                             font.weight: Font.DemiBold
                             font.letterSpacing: -0.52
                             color: Theme.lab
@@ -103,7 +103,7 @@ Item {
 
                         Text {
                             text: qsTr("Personaliza la lectura, el material y el aspecto de Nexo como parte de tu espacio de trabajo.")
-                            font.pixelSize: Theme.fs(13)
+                            font.pixelSize: Theme.fs13
                             font.weight: Font.Normal
                             color: Theme.lab2
                             wrapMode: Text.WordWrap
@@ -143,20 +143,20 @@ Item {
 
                                 Text {
                                     text: qsTr("Tamaño de fuente")
-                                    font.pixelSize: Theme.fs(15)
+                                    font.pixelSize: Theme.fs15
                                     font.weight: Font.DemiBold
                                     color: Theme.lab
                                 }
 
                                 Text {
                                     text: qsTr("Escala global de texto (siempre respeta el mínimo legible de 11 px).")
-                                    font.pixelSize: Theme.fs(12)
+                                    font.pixelSize: Theme.fs12
                                     color: Theme.lab2
                                 }
                             }
 
                             StatusChip {
-                                text: Math.round(Theme.escalaFuente * 100) + " %"
+                                text: Theme.fuenteBasePx + " px (" + Math.round(Theme.escalaFuente * 100) + " %)"
                                 tone: "accent"
                             }
                         }
@@ -177,7 +177,7 @@ Item {
                                 id: sliderFuente
                                 Layout.fillWidth: true
                                 from: 0.85
-                                to: 1.30
+                                to: 1.65
                                 stepSize: 0.05
                                 value: Theme.escalaFuente
                                 onMoved: configuracionController.escalaFuente = value
@@ -214,32 +214,31 @@ Item {
                                 variant: "circle"
                                 text: "+"
                                 accessibleName: qsTr("Aumentar tamaño de fuente")
-                                enabled: Theme.escalaFuente < 1.295
+                                enabled: Theme.escalaFuente < 1.645
                                 onClicked: configuracionController.escalaFuente = Theme.escalaFuente + 0.05
                             }
                         }
 
-                        RowLayout {
+                        Flow {
                             Layout.fillWidth: true
                             spacing: 8
 
                             Repeater {
                                 model: [
-                                    { etiqueta: qsTr("Pequeña"), escala: 0.90 },
-                                    { etiqueta: qsTr("Normal"), escala: 1.00 },
-                                    { etiqueta: qsTr("Grande"), escala: 1.15 },
-                                    { etiqueta: qsTr("Extra"), escala: 1.25 }
+                                    { etiqueta: qsTr("Pequeña (12 px)"), escala: 0.92 },
+                                    { etiqueta: qsTr("Normal (13 px)"), escala: 1.00 },
+                                    { etiqueta: qsTr("Grande (15 px)"), escala: 1.15 },
+                                    { etiqueta: qsTr("Accesible (18 px)"), escala: 1.39 },
+                                    { etiqueta: qsTr("Extra (20 px)"), escala: 1.54 }
                                 ]
 
                                 delegate: NexoButton {
                                     required property var modelData
-                                    variant: Math.abs(Theme.escalaFuente - modelData.escala) < 0.02 ? "rowAccent" : "row"
+                                    variant: Math.abs(Theme.escalaFuente - modelData.escala) < 0.03 ? "rowAccent" : "row"
                                     text: modelData.etiqueta
                                     onClicked: configuracionController.escalaFuente = modelData.escala
                                 }
                             }
-
-                            Item { Layout.fillWidth: true }
                         }
                     }
                 }
@@ -269,14 +268,14 @@ Item {
 
                                 Text {
                                     text: qsTr("Transparencia del vidrio")
-                                    font.pixelSize: Theme.fs(15)
+                                    font.pixelSize: Theme.fs15
                                     font.weight: Font.DemiBold
                                     color: Theme.lab
                                 }
 
                                 Text {
                                     text: qsTr("Aumenta o reduce la transparencia en la barra lateral, barra superior y paneles flotantes.")
-                                    font.pixelSize: Theme.fs(12)
+                                    font.pixelSize: Theme.fs12
                                     color: Theme.lab2
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
@@ -368,14 +367,14 @@ Item {
 
                                 Text {
                                     text: qsTr("Reducir transparencia")
-                                    font.pixelSize: Theme.fs(13)
+                                    font.pixelSize: Theme.fs13
                                     font.weight: Font.Medium
                                     color: Theme.lab
                                 }
 
                                 Text {
                                     text: qsTr("Desactiva el desenfoque y usa superficies sólidas de alto contraste.")
-                                    font.pixelSize: Theme.fs(12)
+                                    font.pixelSize: Theme.fs12
                                     color: Theme.lab2
                                 }
                             }
@@ -404,14 +403,14 @@ Item {
 
                                 Text {
                                     text: qsTr("Reducir movimiento")
-                                    font.pixelSize: Theme.fs(13)
+                                    font.pixelSize: Theme.fs13
                                     font.weight: Font.Medium
                                     color: Theme.lab
                                 }
 
                                 Text {
                                     text: qsTr("Elimina animaciones de resorte y transiciones visuales.")
-                                    font.pixelSize: Theme.fs(12)
+                                    font.pixelSize: Theme.fs12
                                     color: Theme.lab2
                                 }
                             }
@@ -450,20 +449,19 @@ Item {
 
                                 Text {
                                     text: qsTr("Tema")
-                                    font.pixelSize: Theme.fs(15)
+                                    font.pixelSize: Theme.fs15
                                     font.weight: Font.DemiBold
                                     color: Theme.lab
                                 }
 
                                 Text {
                                     text: qsTr("Sigue la preferencia del sistema o fija modo claro u oscuro.")
-                                    font.pixelSize: Theme.fs(12)
+                                    font.pixelSize: Theme.fs12
                                     color: Theme.lab2
                                 }
                             }
 
                             SegmentedControl {
-                                implicitWidth: 230
                                 model: [
                                     { id: 0, titulo: qsTr("Sistema") },
                                     { id: 1, titulo: qsTr("Claro") },
@@ -490,14 +488,14 @@ Item {
 
                                 Text {
                                     text: qsTr("Color de acento")
-                                    font.pixelSize: Theme.fs(13)
+                                    font.pixelSize: Theme.fs13
                                     font.weight: Font.Medium
                                     color: Theme.lab
                                 }
 
                                 Text {
                                     text: Theme.nombreAcentoActual()
-                                    font.pixelSize: Theme.fs(12)
+                                    font.pixelSize: Theme.fs12
                                     color: Theme.lab2
                                 }
                             }
@@ -586,14 +584,14 @@ Item {
 
                         Text {
                             text: qsTr("Datos del comercio")
-                            font.pixelSize: Theme.fs(20)
+                            font.pixelSize: Theme.fs20
                             font.weight: Font.DemiBold
                             color: Theme.lab
                         }
 
                         Text {
                             text: qsTr("Identidad comercial del establecimiento para tickets y futuras extensiones.")
-                            font.pixelSize: Theme.fs(13)
+                            font.pixelSize: Theme.fs13
                             color: Theme.lab2
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
@@ -606,7 +604,7 @@ Item {
                         color: Theme.sep
                     }
 
-                    Text { text: qsTr("Razón social o nombre del comercio"); font.pixelSize: Theme.fs(12); font.weight: Font.Medium; color: Theme.lab2 }
+                    Text { text: qsTr("Razón social o nombre del comercio"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                     NexoInput {
                         id: comNombre
                         Layout.fillWidth: true
@@ -614,7 +612,7 @@ Item {
                         placeholderText: qsTr("Ej. Mercado Nexo")
                     }
 
-                    Text { text: qsTr("NIT o identificación"); font.pixelSize: Theme.fs(12); font.weight: Font.Medium; color: Theme.lab2 }
+                    Text { text: qsTr("NIT o identificación"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                     NexoInput {
                         id: comNit
                         Layout.fillWidth: true
@@ -622,7 +620,7 @@ Item {
                         placeholderText: qsTr("Opcional")
                     }
 
-                    Text { text: qsTr("Dirección"); font.pixelSize: Theme.fs(12); font.weight: Font.Medium; color: Theme.lab2 }
+                    Text { text: qsTr("Dirección"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                     NexoInput {
                         id: comDireccion
                         Layout.fillWidth: true
@@ -630,7 +628,7 @@ Item {
                         placeholderText: qsTr("Dirección del establecimiento")
                     }
 
-                    Text { text: qsTr("Teléfono"); font.pixelSize: Theme.fs(12); font.weight: Font.Medium; color: Theme.lab2 }
+                    Text { text: qsTr("Teléfono"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                     NexoInput {
                         id: comTelefono
                         Layout.fillWidth: true
@@ -638,7 +636,7 @@ Item {
                         placeholderText: qsTr("Teléfono de contacto")
                     }
 
-                    Text { text: qsTr("Nota al pie"); font.pixelSize: Theme.fs(12); font.weight: Font.Medium; color: Theme.lab2 }
+                    Text { text: qsTr("Nota al pie"); font.pixelSize: Theme.fs12; font.weight: Font.Medium; color: Theme.lab2 }
                     NexoInput {
                         id: comPie
                         Layout.fillWidth: true
@@ -687,14 +685,14 @@ Item {
 
                     Text {
                         text: qsTr("Información del sistema")
-                        font.pixelSize: Theme.fs(20)
+                        font.pixelSize: Theme.fs20
                         font.weight: Font.DemiBold
                         color: Theme.lab
                     }
 
                     Text {
                         text: qsTr("Diagnóstico de solo lectura de la persistencia en archivo único (ADR-1).")
-                        font.pixelSize: Theme.fs(13)
+                        font.pixelSize: Theme.fs13
                         color: Theme.lab2
                     }
                 }
@@ -724,7 +722,7 @@ Item {
                                 required property int index
 
                                 Layout.fillWidth: true
-                                implicitHeight: 56
+                                implicitHeight: Math.max(56, sysRowInner.implicitHeight + 18)
 
                                 Rectangle {
                                     visible: index > 0
@@ -737,6 +735,7 @@ Item {
                                 }
 
                                 ColumnLayout {
+                                    id: sysRowInner
                                     anchors.fill: parent
                                     anchors.leftMargin: 14
                                     anchors.rightMargin: 14
@@ -746,14 +745,14 @@ Item {
 
                                     Text {
                                         text: modelData.titulo
-                                        font.pixelSize: Theme.fs(12)
+                                        font.pixelSize: Theme.fs12
                                         font.weight: Font.Medium
                                         color: Theme.lab2
                                     }
 
                                     Text {
                                         text: modelData.valor
-                                        font.pixelSize: Theme.fs(13)
+                                        font.pixelSize: Theme.fs13
                                         font.weight: Font.Medium
                                         color: Theme.lab
                                         elide: Text.ElideMiddle

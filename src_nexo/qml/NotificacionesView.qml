@@ -38,7 +38,7 @@ Item {
 
                     Text {
                         text: qsTr("Notificaciones")
-                        font.pixelSize: 26
+                        font.pixelSize: Theme.fs26
                         font.weight: Font.DemiBold
                         font.letterSpacing: -0.52
                         color: Theme.lab
@@ -46,7 +46,7 @@ Item {
 
                     Text {
                         text: qsTr("Confirmaciones y errores de la sesión en memoria. No altera el registro en SQLite.")
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs13
                         font.weight: Font.Normal
                         color: Theme.lab2
                         wrapMode: Text.WordWrap
@@ -141,7 +141,7 @@ Item {
 
                                     Text {
                                         text: notifRow.mensaje
-                                        font.pixelSize: 13
+                                        font.pixelSize: Theme.fs13
                                         font.weight: Font.Medium
                                         color: Theme.lab
                                         wrapMode: Text.WordWrap
@@ -150,7 +150,7 @@ Item {
 
                                     Text {
                                         text: notifRow.modulo
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fs12
                                         font.weight: Font.Normal
                                         color: Theme.lab2
                                         Layout.fillWidth: true
@@ -159,7 +159,7 @@ Item {
 
                                 Text {
                                     text: notifRow.hora
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs12
                                     font.weight: Font.Normal
                                     font.features: ({ "tnum": 1 })
                                     color: Theme.lab2
@@ -180,7 +180,7 @@ Item {
                         text: root.submodulo === 1
                               ? qsTr("No hay errores registrados en esta sesión.")
                               : qsTr("Aún no hay notificaciones en esta sesión.")
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs13
                         font.weight: Font.Medium
                         color: Theme.lab2
                     }
@@ -188,7 +188,7 @@ Item {
                     Text {
                         Layout.alignment: Qt.AlignHCenter
                         text: qsTr("Las operaciones de Ventas e Inventario aparecerán aquí sin interrumpir tu trabajo.")
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fs12
                         font.weight: Font.Normal
                         color: Theme.lab2
                     }

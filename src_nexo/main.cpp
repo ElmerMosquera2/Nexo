@@ -1,11 +1,15 @@
 #include "bridge/ConfiguracionController.hpp"
 #include "bridge/ExtensionesModel.hpp"
+#include "bridge/FacturacionController.hpp"
+#include "bridge/FacturasModel.hpp"
+#include "bridge/ImpresionController.hpp"
 #include "bridge/InventarioController.hpp"
 #include "bridge/NotificacionesModel.hpp"
 #include "bridge/OperacionesModel.hpp"
 #include "bridge/ProductosModel.hpp"
 #include "bridge/VentasController.hpp"
 #include "core/ColaOperaciones.hpp"
+#include "core/ModuloFacturacion.hpp"
 #include "core/ModuloInventario.hpp"
 #include "core/ModuloVentas.hpp"
 #include "core/RegistroOperaciones.hpp"
@@ -36,9 +40,11 @@ int main(int argc, char* argv[]) {
     nexo::core::RegistroOperaciones registro(cola.db());
     nexo::core::ModuloVentas moduloVentas(cola);
     nexo::core::ModuloInventario moduloInventario(cola);
+    nexo::core::ModuloFacturacion moduloFacturacion(cola);
 
     nexo::bridge::ProductosModel productosModel;
     nexo::bridge::OperacionesModel operacionesModel;
+    nexo::bridge::FacturasModel facturasModel;
     nexo::bridge::NotificacionesModel notificacionesModel;
     nexo::bridge::ConfiguracionController configuracionController(dbPath);
     nexo::bridge::ExtensionesModel extensionesModel;
@@ -46,6 +52,11 @@ int main(int argc, char* argv[]) {
         moduloVentas, registro, productosModel, operacionesModel);
     nexo::bridge::InventarioController inventarioController(
         moduloInventario, registro, productosModel, operacionesModel);
+    nexo::bridge::FacturacionController facturacionController(
+        moduloFacturacion, moduloVentas, registro, facturasModel, operacionesModel);
+    const QString printDir = QDir(dataDir).filePath(QStringLiteral("impresiones"));
+    nexo::bridge::ImpresionController impresionController(
+        moduloVentas, configuracionController, printDir);
 
     // REQ-3: Captura centralizada y no invasiva de confirmaciones y errores en memoria
     QObject::connect(
@@ -97,16 +108,57 @@ int main(int argc, char* argv[]) {
         [&notificacionesModel](const QString& mensaje) {
             notificacionesModel.registrarInfo(QStringLiteral("Extensiones"), mensaje);
         });
+    QObject::connect(
+        &facturacionController,
+        &nexo::bridge::FacturacionController::operacionConfirmada,
+        &notificacionesModel,
+        [&notificacionesModel](const QString& idOp) {
+            notificacionesModel.registrarConfirmacion(QStringLiteral("Facturación"), idOp);
+        });
+    QObject::connect(
+        &facturacionController,
+        &nexo::bridge::FacturacionController::facturaCompletada,
+        &notificacionesModel,
+        [&notificacionesModel](const QString& idFactura) {
+            notificacionesModel.registrarInfo(
+                QStringLiteral("Facturación"),
+                QStringLiteral("Datos adicionales guardados · ") + idFactura);
+        });
+    QObject::connect(
+        &facturacionController,
+        &nexo::bridge::FacturacionController::errorOperacion,
+        &notificacionesModel,
+        [&notificacionesModel](const QString& mensaje) {
+            notificacionesModel.registrarError(QStringLiteral("Facturación"), mensaje);
+        });
+    QObject::connect(
+        &impresionController,
+        &nexo::bridge::ImpresionController::impresionConfirmada,
+        &notificacionesModel,
+        [&notificacionesModel](const QString& mensaje) {
+            notificacionesModel.registrarInfo(QStringLiteral("Impresión"), mensaje);
+        });
+    QObject::connect(
+        &impresionController,
+        &nexo::bridge::ImpresionController::errorImpresion,
+        &notificacionesModel,
+        [&notificacionesModel](const QString& mensaje) {
+            notificacionesModel.registrarError(QStringLiteral("Impresión"), mensaje);
+        });
 
     // Cargar estado inicial antes de mostrar la pantalla Home (Ventas)
     inventarioController.recargar();
+    facturacionController.recargar();
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("productosModel"), &productosModel);
     engine.rootContext()->setContextProperty(QStringLiteral("operacionesModel"), &operacionesModel);
+    engine.rootContext()->setContextProperty(QStringLiteral("facturasModel"), &facturasModel);
     engine.rootContext()->setContextProperty(QStringLiteral("notificacionesModel"), &notificacionesModel);
     engine.rootContext()->setContextProperty(QStringLiteral("configuracionController"), &configuracionController);
     engine.rootContext()->setContextProperty(QStringLiteral("extensionesModel"), &extensionesModel);
+    engine.rootContext()->setContextProperty(QStringLiteral("facturacionController"), &facturacionController);
+    engine.rootContext()->setContextProperty(QStringLiteral("impresionController"), &impresionController);
     engine.rootContext()->setContextProperty(QStringLiteral("ventasController"), &ventasController);
     engine.rootContext()->setContextProperty(QStringLiteral("inventarioController"), &inventarioController);
 

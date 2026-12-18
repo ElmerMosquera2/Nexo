@@ -1,10 +1,11 @@
 ---
 tipo: "req"
 id: "REQ-5"
-version: 0.1
+version: 0.3
 framer: "framer-0"
+dominio: "dominio-5"
 adr: "adr-2"
-descripcion: "Sección de Extensiones para gestionar módulos y complementos extensibles sobre el núcleo de Nexo"
+descripcion: "Sección de Extensiones para gestionar módulos extensibles y extensiones obligatorias (como Facturación)"
 estado: "borrador"
 ---
 
@@ -34,10 +35,11 @@ Este requerimiento define la **Sección de Extensiones** como punto central para
      - `autor`: origen o mantenedor (ej. `Nexo Core`, `Comunidad`).
      - `activa`: estado booleano (habilitada / deshabilitada).
      - `esIntegrada`: indica si forma parte de los módulos integrados del núcleo.
+     - `obligatoria`: indica si la extensión es obligatoria (activa permanentemente, ej. **Facturación** `nexo.facturacion`).
 2. **Navegación y filtros (submenú superior):**
-   - **Instaladas:** Lista las extensiones disponibles en el entorno local con su estado, versión y control para activar o desactivar.
+   - **Instaladas:** Lista las extensiones disponibles en el entorno local (incluyendo **Facturación** como extensión obligatoria activa) con su estado, versión y control para activar o desactivar cuando no sea obligatoria.
    - **Activas:** Filtra únicamente las extensiones habilitadas actualmente.
-   - **Explorar:** Muestra extensiones/módulos planeados para el ecosistema de Nexo (por ejemplo, **Facturación** `nexo.facturacion` marcada únicamente como *Próximamente*, sin exponerse como desarrollable ni ejecutable aún), con búsqueda por nombre o descripción.
+   - **Explorar:** Muestra extensiones/módulos planeados para el ecosistema de Nexo (por ejemplo, *Exportación CSV*), con búsqueda por nombre o descripción.
 3. **Gestión segura y retroalimentación:**
    - Activar o desactivar una extensión actualiza su estado inmediatamente, persiste la preferencia y registra un evento informativo en la **Sección de Notificaciones (`REQ-3`)**.
    - Se permite buscar extensiones por nombre, ID o descripción desde un campo de búsqueda en la vista.
