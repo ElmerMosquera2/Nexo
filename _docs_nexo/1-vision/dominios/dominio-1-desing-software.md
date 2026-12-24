@@ -1,11 +1,14 @@
 ---
-tipo: "dominio"
-id: "dominio-2"
+tipo: dominio
+id: dominio-1
 version: 0.3
-descripcion: "Sistema visual y especificaciones de diseño (Liquid Glass / QML)"
-estado: "delimitacion" # activo
+descripcion: Sistema visual y especificaciones de diseño (Liquid Glass / QML)
+estado: delimitacion
 ---
+
 # Nexo — Especificaciones de diseño
+
+[ver prototipo](artefactos/nexo-prototipo.html)
 
 Sistema visual de **Nexo — Ventas e Inventario**, basado en el estilo Liquid Glass (reglas de `xenitV1/liquid-glass-skill`, que a su vez resume las Human Interface Guidelines de Apple). Los valores salen del kit `nexo-kit-v3-liquid-glass.html`. Las equivalencias para QML asumen Qt 6.7 o superior.
 

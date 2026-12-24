@@ -77,7 +77,7 @@ Toda la documentación viva se mantiene en `_docs_nexo/`:
 - **ADRs:** [`_docs_nexo/4-adr/adr-1.md`](_docs_nexo/4-adr/adr-1.md) (persistencia) y [`_docs_nexo/4-adr/adr-2.md`](_docs_nexo/4-adr/adr-2.md) (arquitectura C++/QML).
 - **Framers:** [`_docs_nexo/2-framers/`](_docs_nexo/2-framers/) (`framer-0` a `framer-3`).
 - **Requisitos:** [`_docs_nexo/3-req/`](_docs_nexo/3-req/) (`REQ-3`, `REQ-4`, `REQ-5`).
-- **Sistema visual:** [`desing-software.md`](dominio-2-desing-software.md).
+- **Sistema visual:** [`desing-software.md`](dominio-1-desing-software.md).
 - **Regla de versionado:** Cada modificación posterior a un commit en archivos de documentación debe incrementar el campo `version` en su encabezado YAML.
 - **Doxygen:** Los encabezados de `src_nexo/core/`, `src_nexo/bridge/` y `src_nexo/main.cpp` están anotados con etiquetas Doxygen (`@file`, `@class`, `@brief`, `@param`, `@return`).
 
