@@ -1,16 +1,14 @@
 ---
 tipo: dominio
 id: dominio-1
-version: 0.3
-descripcion: Sistema visual y especificaciones de diseño (Liquid Glass / QML)
+version: 0.4
+descripcion: Sistema visual y especificaciones de diseño (Liquid Glass)
 estado: delimitacion
 ---
 
-# Nexo — Especificaciones de diseño
+# Sistema visual — Liquid Glass
 
-[ver prototipo](artefactos/nexo-prototipo.html)
-
-Sistema visual de **Nexo — Ventas e Inventario**, basado en el estilo Liquid Glass (reglas de `xenitV1/liquid-glass-skill`, que a su vez resume las Human Interface Guidelines de Apple). Los valores salen del kit `nexo-kit-v3-liquid-glass.html`. Las equivalencias para QML asumen Qt 6.7 o superior.
+Guía conceptual de diseño basada en el estilo Liquid Glass (principios inspirados en las Human Interface Guidelines de Apple). Describe el aspecto visual, el material, la tipografía, la forma y el comportamiento de los componentes para que cualquier producto pueda aplicar el sistema sin depender de una tecnología concreta.
 
 ## 1. Principios
 
@@ -55,23 +53,21 @@ El modo oscuro no es una inversión: usa un gris base (`bg`) y uno elevado (`car
 | Fondo de selección | `accent` al 16 % sobre transparente |
 | Texto sobre acento | `#ffffff` |
 
-En QML: `Qt.lighter(base, 1.14)` como aproximación visual en oscuro (multiplica luminosidad en lugar de mezclar con blanco puro), y `Qt.alpha(accent, 0.16)` para el fondo de selección.
-
 ### 2.3 Estados
 
 | Estado | Fondo | Texto (claro) | Texto (oscuro) |
 |---|---|---|---|
 | Confirmación / éxito | `rgba(36,138,61,.15)` | `#248a3d` | `#30d158` |
-| Advertencia (stock bajo, 5 o menos) | `rgba(255,159,10,.20)` | `#a05a00` | `#ffb340` |
-| Error / agotado | `rgba(255,59,48,.16)` | `#c9261c` | `#ff6961` |
-| Neutro (en stock) | `fill` | `lab2` | `lab2` |
+| Advertencia | `rgba(255,159,10,.20)` | `#a05a00` | `#ffb340` |
+| Error | `rgba(255,59,48,.16)` | `#c9261c` | `#ff6961` |
+| Neutro | `fill` | `lab2` | `lab2` |
 
 ## 3. Tipografía
 
-- **Familia:** `-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif`. En QML, `Qt.application.font` más Inter como respaldo (carga con `FontLoader`). No enlazar SF desde un CDN: no está licenciada para eso.
+- **Familia:** `-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif`. Usar la fuente del sistema como principal y una sans-serif legible como respaldo.
 - **Pesos permitidos:** 400, 500, 600. Nada de pesos finos o ligeros.
 - **Mayúsculas:** frases con mayúscula inicial. No usar etiquetas en mayúsculas sostenidas con espaciado.
-- **Mínimo legible:** 11 px (incluso al ajustar la escala de tamaño de fuente desde Configuración `dominio-4`, que soporta hasta **18 px–20 px** de fuente base accesible con contenedores elásticos que crecen sin truncar opciones).
+- **Mínimo legible:** 11 px (incluso al ajustar la escala de tamaño de fuente, que puede soportar hasta 18–20 px de fuente base accesible con contenedores elásticos que crecen sin truncar opciones).
 - **Cifras:** `tabular-nums` en totales, precios y contadores.
 
 | Rol | Tamaño | Peso | Notas |
@@ -143,38 +139,37 @@ El vidrio necesita algo que desenfocar. La ventana lleva tres manchas de luz sob
 
 Se activa el fondo `solid` (sin desenfoque) en tres casos:
 
-1. El motor no soporta `backdrop-filter` o su equivalente.
-2. El usuario activa **Reducir transparencia** o ajusta el nivel de transparencia al mínimo desde **Configuración (`dominio-4` / `REQ-4`)** (ajuste propio en QML; Qt no lo lee del sistema).
+1. El motor no soporta el desenfoque de fondo o su equivalente.
+2. El usuario activa **Reducir transparencia** o ajusta el nivel de transparencia al mínimo.
 3. Preferencia del sistema equivalente, donde exista.
 
 ## 6. Componentes
 
 ### Barra lateral (vidrio)
-- Identidad: logo de 28 × 28 (radio 8, fondo acento, "N" blanca) + "Nexo" en 17/600.
+- Identidad: logo de 28 × 28 (radio 8, fondo acento, inicial blanca) + nombre en 17/600.
 - Filas de 10 de radio con ícono de 18 px (trazo 1,7), título 13/500 y subtítulo 11 en `lab2`. **Todas las filas llevan ícono**: si una lo tiene, todas lo tienen.
-- Módulos principales arriba (**Ventas**, **Inventario**, **Facturación** como extensión obligatoria) y secciones transversales ancladas en la parte inferior: **Notificaciones (REQ-3)** con contador (*badge*) de elementos no leídos, **Extensiones (REQ-5)** y **Configuración (REQ-4)**.
+- Módulos principales arriba y secciones transversales ancladas en la parte inferior, con contador (*badge*) de elementos no leídos.
 - Fila activa: fondo de selección (acento al 16 %), ícono en acento. Sin chevrones.
 - Hover: `fill`. Presionado: escala 0,97.
 
 ### Barra superior (vidrio)
 - Izquierda: título del módulo (15/600). Centro: control segmentado. Derecha: acción principal.
-- **La acción principal es el único elemento con color:** "Cobrar $0", fondo acento, texto blanco. Deshabilitada (40 % de opacidad) si no hay productos; oculta fuera de Ventas › Venta.
+- **La acción principal es el único elemento con color:** fondo acento, texto blanco. Deshabilitada (40 % de opacidad) si no aplica.
 
 ### Control segmentado
 - Pista `fill` en cápsula, padding 2. Segmentos de ancho igual.
 - Piloto de color `card` con sombra `0 1px 3px rgba(0,0,0,.2)`, que se desliza entre segmentos. Texto activo `lab` 500, inactivo `lab2`.
-- Máximo 7 segmentos (en Nexo, 2 a 4). Teclado: `Alt+1…4`.
+- Máximo 7 segmentos.
 
 ### Lista agrupada (opaca)
 - Contenedor `card`, radio 12. Filas con relleno 9 / 12 / 9 / 14.
 - Separador de 0,5 px en `sep`, con sangría de 14 a la izquierda. Sin bordes externos.
-- Fila de producto: nombre (13/500), detalle "código · precio" (12, `lab2`), chip de stock y acciones de fila (botón `+` o cápsulas compactas de acción).
+- Fila de ítem: nombre (13/500), detalle (12, `lab2`), chip de estado y acciones de fila (botón `+` o cápsulas compactas de acción).
 
-### Ticket de venta (opaco)
-- Tarjeta con título 15/600, líneas "cantidad × producto" y subtotales, y total (22/600) separado por una línea de 0,5 px.
-- *Nota de alcance (`VA-1`):* Nexo no es un sistema contable ni de gestión financiera; cualquier línea de impuestos mostrada en maquetas (como IVA 19 %) es únicamente un dato de ejemplo visual y no fija reglas fiscales.
-- Estado vacío: "Aún no hay productos. Agrega uno de la lista."
-- Moneda: pesos colombianos, formato `es-CO` sin decimales.
+### Tarjeta de resumen / ticket (opaco)
+- Tarjeta con título 15/600, líneas de detalle y total (22/600) separado por una línea de 0,5 px.
+- Estado vacío con texto guía.
+- Cifras tabulares y formato local.
 
 ### Botones
 | Tipo | Fondo | Texto | Uso |
@@ -182,25 +177,22 @@ Se activa el fondo `solid` (sin desenfoque) en tres casos:
 | Con color | Acento | Blanco | Una acción principal por barra |
 | Neutro | `fill` | `lab` | Acciones secundarias |
 | Cristal | Vidrio regular | `lab` | Acciones auxiliares sobre barras de vidrio |
-| Acción en fila | `fill` o acento al 16 % | `lab` o `accent` | Acciones compactas en listas (ej. `Devolver`, `A venta`, `+1 Ingreso`) |
-| Botón "+" | `fill`, círculo de 32 | `lab` | Agregar a la venta |
+| Acción en fila | `fill` o acento al 16 % | `lab` o `accent` | Acciones compactas en listas |
+| Botón "+" | `fill`, círculo de 32 | `lab` | Agregar ítem |
 
-Todos: cápsula, peso 500. Presionado: escala 0,94 y brillo 90 %. Los botones dicen qué hacen ("Cobrar venta") y el registro posterior repite el verbo ("Venta cobrada"). No se define botón de eliminar en el núcleo (`VA-1`: todo se trata como escritura).
+Todos: cápsula, peso 500. Presionado: escala 0,94 y brillo 90 %. Los botones dicen qué hacen y el registro posterior repite el verbo. No se define botón de eliminar: todo se trata como escritura.
 
-### Chips de stock y estado
-Cápsula, 12/500, relleno 2 / 9. Confirmado (éxito), Agotado / Error (error), "Quedan N" (advertencia, 5 o menos), "N en stock" (neutro).
+### Chips de estado
+Cápsula, 12/500, relleno 2 / 9. Confirmado (éxito), Error (error), Advertencia (advertencia), Neutro (neutro).
 
 ### Paleta de comandos (vidrio)
-- Se abre con `Ctrl+K`. Tarjeta de vidrio de radio 20, ancho 500, centrada a 14 % de la altura.
+- Tarjeta de vidrio de radio 20, ancho 500, centrada a 14 % de la altura.
 - Campo de texto sin borde (16 px) y, debajo, un grupo **opaco anidado** con las acciones. Una sola paleta a la vez.
 - Fila seleccionada: fondo de selección. Flechas para moverse, Enter para ejecutar, Esc para cerrar.
 
-### Sección de Notificaciones (REQ-3) y aviso flotante
-- **Sección de Notificaciones (mecanismo principal):** Centraliza confirmaciones y errores de la cola de escritura (`ADR-1`) sin interrumpir al operador con alertas emergentes.
-  - **Confirmaciones:** Se acumulan de forma silenciosa incrementando el *badge* de la barra lateral en tono discreto (acento al 18 %).
-  - **Errores:** Se registran en la misma sección y cambian el *badge* a estado de error (`rgba(255,59,48,.20)` / texto error) para advertir al usuario sin bloquear su flujo.
-  - La vista de Notificaciones usa lista agrupada opaca con filtro segmentado (*Todas* / *Errores*).
-- **Aviso flotante (vidrio, uso puntual):** Cápsula centrada abajo, 13/500, entra con resorte en 300 ms y se oculta a los 2,4 s (`role="status"` / `Accessible.AlertMessage`). Reservado para retroalimentación inmediata de interfaz (ej. falta de stock al pulsar `+`), no como reemplazo de `REQ-3`.
+### Aviso flotante (vidrio, uso puntual)
+- Cápsula centrada abajo, 13/500, entra con resorte en 300 ms y se oculta a los 2,4 s.
+- Reservado para retroalimentación inmediata de interfaz, no como mecanismo principal de notificaciones.
 
 ## 7. Movimiento
 
@@ -216,50 +208,19 @@ Ninguna curva es especificación oficial de Apple; son valores elegidos. El movi
 
 - **Contraste:** 4,5:1 para texto hasta 17 px y 3:1 para texto grande o en negrita. Verifica el texto sobre vidrio con fondos claros y oscuros: el tinte debe sostenerlo.
 - **Foco visible:** anillo de 2 px en acento, separado 2 px, en toda fila, pestaña y botón.
-- **Objetivos táctiles:** 32 px como mínimo en escritorio (el botón "+" está en ese límite). En pantalla táctil, 44 px.
+- **Objetivos táctiles:** 32 px como mínimo en escritorio. En pantalla táctil, 44 px.
 - **Teclado:** todo es alcanzable. Flechas ← → entre segmentos, Enter y Espacio activan.
-- **Lector de pantalla:** `Accessible.name` y `Accessible.role` en cada control personalizado.
-- **Acciones irreversibles (extensibilidad):** En el núcleo de Nexo no existe eliminación (`VA-1`). Si un módulo o extensión futura introduce una acción destructiva o irreversible, debe usar estilo de error, nunca neutro.
+- **Lector de pantalla:** nombre y rol accesibles en cada control personalizado.
+- **Acciones irreversibles (extensibilidad):** si un módulo o extensión futura introduce una acción destructiva o irreversible, debe usar estilo de error, nunca neutro.
 
-## 9. Atajos de teclado
+## 9. Lo que este sistema no define
 
-| Atajo | Acción |
-|---|---|
-| `Ctrl+1` / `Ctrl+2` / `Ctrl+3` | Ir a Ventas, Inventario o Facturación |
-| `Ctrl+4` | Ir a Notificaciones (REQ-3) |
-| `Ctrl+5` | Ir a Extensiones (REQ-5) |
-| `Ctrl+,` | Ir a Configuración (REQ-4) |
-| `Alt+1…4` | Cambiar de pestaña en el módulo activo |
-| `Ctrl+K` | Abrir la paleta de comandos |
-| `Ctrl+B` | Contraer o expandir la barra lateral (QML) |
-
-## 10. Equivalencias para QML
-
-| Diseño | Implementación |
-|---|---|
-| Tokens de color | Propiedades del `ApplicationWindow` o un `pragma Singleton` (`Theme.qml`), con `Behavior` de 200 ms |
-| Acento derivado | `Qt.darker`, `Qt.lighter` (aprox.), `Qt.alpha`, `Qt.tint` |
-| Desenfoque del fondo | `ShaderEffectSource` del contenido + `MultiEffect` (`blurEnabled`, `blurMax: 48`, `saturation`), con máscara redondeada |
-| Aro de luz | `Shape` con `strokeGradient: LinearGradient` de 4 paradas |
-| Brillo superior | `Rectangle` de 1 px con degradado en el borde superior |
-| Sombra | `MultiEffect { shadowEnabled: true }`; úsala solo en elementos de vidrio |
-| Separador de 0,5 px | `Rectangle { height: 1 / Screen.devicePixelRatio }` |
-| Reducir transparencia | Propiedad `transparencia` propia y un ajuste visible en la app |
-| Radio por esquina | `topLeftRadius` y similares (Qt 6.7+) |
-| Piloto del segmentado | `Behavior on x` con `SpringAnimation` |
-| Contenido bajo la barra | La barra va encima del `Flickable`; el contenido lleva `topMargin` de 76 |
-| Refracción real | `ShaderEffect` con GLSL compilado con `qsb` (trabajo alto; opcional) |
-
-**Rendimiento:** cada superficie de vidrio captura el contenido a una textura. Limítalas a la barra lateral, la barra superior y los menús emergentes, y desactiva `live` en los menús cuando estén cerrados.
-
-## 11. Lo que este sistema no define
-
-- **Refracción real.** El kit muestra desenfoque, aro y brillo; la curvatura del texto en el borde del vidrio requiere `refraction.js` en la web o un shader en QML.
+- **Refracción real.** El kit muestra desenfoque, aro y brillo; la curvatura del texto en el borde del vidrio requiere shader o técnica equivalente.
 - **Escala de espaciado y radios concéntricos.** El estilo de referencia no publica fórmulas; los valores de arriba son convenciones propias.
 - **Curvas y duraciones de movimiento**, ver sección 7.
 - **Valores de color del sistema.** Apple indica que pueden cambiar entre versiones; trátalos como anclas, no como dogma.
 
-## 12. Lista de verificación
+## 10. Lista de verificación
 
 - [ ] ¿Hay vidrio en alguna tarjeta, lista o ticket? Quitarlo.
 - [ ] ¿Más de un elemento con color en alguna barra?
@@ -268,7 +229,6 @@ Ninguna curva es especificación oficial de Apple; son valores elegidos. El movi
 - [ ] ¿Algún peso por debajo de 400 o texto menor de 11 px?
 - [ ] ¿El contenido pasa por debajo de la barra superior o se corta contra ella?
 - [ ] ¿Filas de un mismo grupo en desacuerdo sobre llevar ícono?
-- [ ] ¿Las confirmaciones de cola van a Notificaciones (`REQ-3`) sin bloquear con alertas emergentes y los errores destacan el contador?
 - [ ] ¿Todo control tiene estado al presionar y foco visible?
 - [ ] ¿Funciona con Reducir transparencia y Reducir movimiento?
 - [ ] ¿El modo oscuro distingue base y elevado, sin negro puro?
