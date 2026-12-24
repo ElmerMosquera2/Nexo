@@ -6,6 +6,7 @@ descripcion: Sistema de punto de venta extensible.
 naturaleza: comercial.
 estado: activo
 ---
+
 # Nexo
 
 ## Qué es

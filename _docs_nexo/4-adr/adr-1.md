@@ -33,11 +33,10 @@ estado: "cerrada"
 - Centraliza todas las tablas (inventario, operaciones de ventas y registro general) en un único archivo portable.
 - Elimina conflictos de bloqueo concurrente (`SQLITE_BUSY`) al serializar las escrituras mediante una cola.
 - Alta integridad ante cierres inesperados o cortes de energía al usar WAL y sincronización completa.
-- Encaja con la regla general de que no existe eliminación y todo se trata como escritura.
-- Introduce una capa adicional (la cola) que debe gestionar la confirmación de guardado antes de dar por cerrada una operación en la interfaz.
 - El rendimiento de escritura queda acotado a la velocidad de procesamiento secuencial de la cola y la sincronización estricta a disco.
 
 ## Alternativas consideradas
 
-- **Escritura directa a SQLite desde cada módulo:** Descartada por riesgo de bloqueos, corrupción ante accesos simultáneos y acoplamiento entre los módulos y la base de datos.
 - **Múltiples archivos planos (CSV/TOML/JSON) como almacenamiento operativo:** Descartada para la operación diaria por carecer de transacciones atómicas nativas y control de integridad referencial.
+
+
