@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tema neutro · transparencia por niveles (CSS)</title>
+<style>
+/* ============================================================
+   TOGGLES SIN JS
+   - Tema: radios #theme-light / #theme-dark
+   - Transparencia: radios #alpha-0 / #alpha-25 / #alpha-50 / #alpha-75 / #alpha-100
+   Todos viven al inicio del body; :has() sobre <html> reacciona.
+   ============================================================ */
+
+/* Tema oscuro */
+html:has(#theme-dark:checked){
+  --bg:#1c1c1e;--surface:#2c2c2e;--surface-2:#2a2a2d;
+  --text:#fff;--text-2:#aeaeb2;--text-3:#8e8e93;
+  --sep:#ffffff29;--sep-strong:#ffffff3d;
+  --fill:#78788052;--fill-2:#7878802e;
+  --ring-1:#ffffff66;--ring-2:#ffffff0a;--ring-3:#ffffff47;
+  --shadow:0 12px 34px #0008;--shadow-sm:0 1px 3px #0006;
+  --ok:#30d158;--warn:#ffb340;--err:#ff6961;
+}
+
+/* Niveles de transparencia: mapean --alpha (0 = sólido, 1 = muy transparente) */
+html:has(#alpha-0:checked)   {--alpha:0}
+html:has(#alpha-25:checked)  {--alpha:.25}
+html:has(#alpha-50:checked)  {--alpha:.5}
+html:has(#alpha-75:checked)  {--alpha:.75}
+html:has(#alpha-100:checked) {--alpha:1}
+
+/* Radios fuera de pantalla pero enfocables */
+.theme-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* Etiquetas que actúan como botones de segmento */
+.theme-option{
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  padding:5px 13px;min-height:30px;border-radius:99px;color:var(--text-2);
+  font-weight:500;transition:background .15s,color .15s;user-select:none;
+}
+.theme-option:hover{color:var(--text)}
+
+/* Estado seleccionado: tema */
+html:has(#theme-light:checked) label[for="theme-light"],
+html:has(#theme-dark:checked)  label[for="theme-dark"]{
+  background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);
+}
+/* Estado seleccionado: nivel de transparencia */
+html:has(#alpha-0:checked)   label[for="alpha-0"],
+html:has(#alpha-25:checked)  label[for="alpha-25"],
+html:has(#alpha-50:checked)  label[for="alpha-50"],
+html:has(#alpha-75:checked)  label[for="alpha-75"],
+html:has(#alpha-100:checked) label[for="alpha-100"]{
+  background:var(--select);color:var(--text);box-shadow:var(--shadow-sm);
+}
+
+/* Foco visible en la opción activa */
+html:has(#theme-light:focus-visible) label[for="theme-light"],
+html:has(#theme-dark:focus-visible)  label[for="theme-dark"],
+html:has(#alpha-0:focus-visible)   label[for="alpha-0"],
+html:has(#alpha-25:focus-visible)  label[for="alpha-25"],
+html:has(#alpha-50:focus-visible)  label[for="alpha-50"],
+html:has(#alpha-75:focus-visible)  label[for="alpha-75"],
+html:has(#alpha-100:focus-visible) label[for="alpha-100"]{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+
+/* ============================================================
+   TOKENS (modo claro por defecto)
+   ============================================================ */
+:root{
+  --bg:#f2f2f7;--surface:#fff;--surface-2:#f7f7fa;
+  --text:#1c1c1e;--text-2:#6c6c70;--text-3:#8e8e93;
+  --sep:rgba(60,60,67,.16);--sep-strong:rgba(60,60,67,.28);
+  --fill:rgba(120,120,128,.14);--fill-2:rgba(120,120,128,.08);
+  --accent:#007aff;--accent-strong:#0064d3;
+  --select:color-mix(in srgb,var(--accent) 16%,transparent);
+  --ring-1:#fffffff2;--ring-2:#ffffff1f;--ring-3:#ffffffb3;
+  --shadow:0 10px 30px #0000001f;--shadow-sm:0 1px 3px #0003;
+  --ok:#248a3d;--warn:#965500;--err:#c9261c;
+  --ok-bg:#248a3d26;--warn-bg:#ff9f0a33;--err-bg:#ff3b3029;
+  --radius-sm:10px;--radius:12px;--radius-lg:20px;--radius-pill:99px;
+  --base:13px;
+  --alpha:.62; /* valor por defecto: vidrio translúcido */
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:var(--base)}
+body{margin:0;color:var(--text);background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--fill);border-radius:var(--radius-pill);padding:7px 13px;font-weight:500;min-height:32px;transition:background .15s,transform .15s,filter .15s}
+button:hover{filter:brightness(.96)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{background:var(--fill);border:0;border-radius:var(--radius-sm);padding:11px 12px;min-width:0;width:100%}
+textarea{resize:vertical;min-height:88px}
+button.primary{background:var(--accent-strong);color:#fff}
+button.subtle{background:transparent}
+button.link{background:transparent;color:var(--accent);padding-inline:0}
+button.danger{background:var(--err-bg);color:var(--err)}
+button.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--sep-strong)}
+
+/* ============================================================
+   ICONOS
+   ============================================================ */
+.icon{width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.icon svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============================================================
+   SUPERFICIES
+   ============================================================ */
+.surface{background:var(--surface);border-radius:var(--radius);padding:16px}
+.surface + .surface{margin-top:14px}
+.surface-2{background:var(--surface-2);border-radius:var(--radius);padding:16px}
+.glass{
+  background:var(--surface-2);position:relative;isolation:isolate;
+  box-shadow:var(--shadow);
+}
+@supports(backdrop-filter:blur(1px)){
+  .glass{
+    background:color-mix(in srgb,var(--surface-2) calc((1 - var(--alpha)) * 100%),transparent);
+    backdrop-filter:blur(calc(var(--alpha) * 28px)) saturate(180%);
+    -webkit-backdrop-filter:blur(calc(var(--alpha) * 28px)) saturate(180%);
+  }
+}
+.glass:before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;padding:1px;
+  background:linear-gradient(135deg,var(--ring-1),var(--ring-2) 32%,var(--ring-2) 68%,var(--ring-3));
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+}
+
+/* ============================================================
+   TIPOGRAFÍA
+   ============================================================ */
+h1{font-size:max(11px, 2.0rem);letter-spacing:-.025em;font-weight:600;margin:0;line-height:1.2}
+h2{font-size:max(11px, 1.1538rem);font-weight:600;margin:0}
+h3{font-size:max(11px, 1.0rem);font-weight:600;margin:0;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2)}
+p{margin:7px 0 0;color:var(--text-2)}
+.muted{color:var(--text-2)}
+.small{font-size:max(11px, 0.9231rem)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ============================================================
+   CHIPS / BADGES
+   ============================================================ */
+.chip,.badge{white-space:nowrap;font-size:max(11px, 0.9231rem);line-height:1.5;border-radius:var(--radius-pill);padding:3px 9px;background:var(--fill);color:var(--text-2);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.badge{padding:2px 7px;background:var(--select);color:var(--text)}
+.chip.ok{color:var(--ok);background:var(--ok-bg)}
+.chip.warn{color:var(--warn);background:var(--warn-bg)}
+.chip.err{color:var(--err);background:var(--err-bg)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+
+/* ============================================================
+   LAYOUT DE DEMOSTRACIÓN
+   ============================================================ */
+.page{max-width:1180px;margin:0 auto;padding:32px 20px 64px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+.section{margin-top:32px}
+.section > h3{margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* ============================================================
+   LISTAS / FILAS
+   ============================================================ */
+.list{background:var(--surface);border-radius:var(--radius);overflow:hidden}
+.list-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 10px;gap:8px}
+.list-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+.list-row + .list-row:before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.list-row .thumb{width:36px;height:36px;border-radius:var(--radius-sm);display:grid;place-items:center;color:var(--text-2);background:var(--fill);flex:none}
+.list-row .copy{flex:1;min-width:0}
+.list-row .name{font-size:1rem;font-weight:500;overflow-wrap:anywhere}
+.list-row .detail{font-size:max(11px,.9231rem);color:var(--text-2);margin-top:3px;overflow-wrap:anywhere}
+.list-row .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+/* ============================================================
+   TABLA
+   ============================================================ */
+.table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--radius);overflow:hidden}
+.table th,.table td{text-align:left;padding:12px 16px;border-bottom:.5px solid var(--sep)}
+.table th{font-size:max(11px, 0.9231rem);color:var(--text-2);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.table tr:last-child td{border-bottom:0}
+.table td.num,.table th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ============================================================
+   FORMULARIOS
+   ============================================================ */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:500}
+.field .hint{font-size:max(11px, 0.9231rem);color:var(--text-2)}
+.form-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:13px 0;border-top:.5px solid var(--sep)}
+.form-row:first-child{border-top:0}
+.form-row label{font-weight:500}
+.form-row input,.form-row select{width:auto;max-width:55%}
+
+/* ============================================================
+   NAVEGACIÓN (visual)
+   ============================================================ */
+.sidebar{width:218px;flex:none;display:flex;flex-direction:column;padding:22px 12px 14px;background:var(--surface-2);border-right:1px solid var(--sep);min-height:100vh}
+.sidebar .brand{display:flex;align-items:center;gap:10px;margin:0 8px 30px;font-size:max(11px, 1.3077rem);font-weight:600;letter-spacing:-.4px}
+.sidebar .logo{height:28px;width:28px;display:grid;place-items:center;border-radius:8px;background:var(--accent-strong);color:#fff;font-size:max(11px, 1.3077rem)}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav a{display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:var(--radius-sm);text-decoration:none;color:var(--text);min-height:48px}
+.nav a:hover{background:var(--fill)}
+.nav a.active{background:var(--select)}
+.nav a.active .icon{color:var(--accent)}
+.nav-copy{flex:1;min-width:0}
+.nav-copy small{display:block;color:var(--text-2);font-size:max(11px, 0.8462rem);font-weight:400;margin-top:1px}
+.nav-caption{font-size:max(11px, 0.8462rem);color:var(--text-2);margin:0 10px 8px}
+.app-shell{display:grid;grid-template-columns:auto minmax(0,1fr)}
+
+/* ============================================================
+   SEGMENTOS
+   ============================================================ */
+.segments{display:inline-flex;background:var(--fill);padding:2px;border-radius:var(--radius-pill);gap:2px;flex-wrap:wrap}
+
+/* ============================================================
+   DIÁLOGO
+   ============================================================ */
+dialog{border:0;color:var(--text);border-radius:var(--radius-lg);padding:20px;max-width:min(500px,92vw);width:500px;background:var(--surface-2);box-shadow:var(--shadow)}
+dialog::backdrop{background:#15151b38;backdrop-filter:blur(2px)}
+dialog h2{margin:0 0 15px;font-size:max(11px, 1.5385rem)}
+dialog label{display:block;margin:10px 0 5px;font-weight:500}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);border-radius:var(--radius-pill);padding:11px 18px;z-index:20;color:var(--text);font-weight:500;max-width:90vw;box-shadow:var(--shadow)}
+
+/* ============================================================
+   SWATCHES
+   ============================================================ */
+.swatches{display:flex;gap:8px}
+.swatch{width:28px;height:28px;min-height:28px;border-radius:var(--radius-pill);padding:0;background:var(--sw);border:2px solid var(--surface)}
+.swatch.on{outline:2px solid var(--text-2)}
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+.empty{padding:32px 12px;text-align:center;color:var(--text-2)}
+.empty .icon{width:29px;height:29px;margin:0 auto 10px;display:flex}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Material y composición: ajustes independientes */
+:root{--accent-base:#007aff;--accent:var(--accent-base);--accent-strong:color-mix(in srgb,var(--accent-base) 78%,black);--tint:#ffffff;--glass-opacity:52%;--blur:28px;--row-pad:9px;--warn:#a05a00;--ok-bg:#248a3d26;--warn-bg:#ff9f0a33;--err-bg:#ff3b3029}
+html:has(#r3 option[value="green"]:checked){--accent-base:#30a46c}
+html:has(#r3 option[value="orange"]:checked){--accent-base:#ff9500}
+html:has(#r3 option[value="pink"]:checked){--accent-base:#ff2d55}
+html:has(#r3 option[value="purple"]:checked){--accent-base:#af52de}
+html:has(#theme-dark:checked){color-scheme:dark;--accent:color-mix(in srgb,var(--accent-base) 86%,white);--tint:#2c2c30;--glass-opacity:50%;--ring-1:#ffffff66;--ring-2:#ffffff0a;--ring-3:#ffffff47}
+html:has(#alpha-0:checked){--blur:0px}
+html:has(#alpha-25:checked){--glass-opacity:76%}
+html:has(#alpha-75:checked){--glass-opacity:38%}
+html:has(#alpha-100:checked){--glass-opacity:30%}
+html:has(#r1 option[value="compact"]:checked){--row-pad:5px}
+html:has(#r2 option[value="square"]:checked){--radius:4px;--radius-sm:4px}
+body{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--accent-base) 42%,transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,#ff9f0a61,transparent 48%),radial-gradient(ellipse at 55% 0%,#ff2d553d,transparent 45%),var(--bg);background-attachment:fixed}
+.glass{background:var(--surface-2);border-radius:24px;box-shadow:var(--shadow)}
+.glass:before{display:none}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+.glass{background:color-mix(in srgb,var(--tint) var(--glass-opacity),transparent);backdrop-filter:blur(var(--blur)) saturate(180%);-webkit-backdrop-filter:blur(var(--blur)) saturate(180%);box-shadow:var(--shadow),inset 0 1px 0 var(--ring-1)}
+.glass:before{display:block}
+}
+html:has(#alpha-0:checked) .glass{background:var(--surface-2);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:var(--shadow)}
+html:has(#alpha-0:checked) .glass:before{display:none}
+@media(prefers-reduced-transparency:reduce){.glass{background:var(--surface-2);backdrop-filter:none;-webkit-backdrop-filter:none}.glass:before{display:none}}
+.app-shell{display:block;padding-left:218px}
+.sidebar{position:fixed;inset:0 auto 0 0;z-index:5;border-radius:0;min-height:0;overflow:auto}
+.page{max-width:1440px;padding:88px 22px 64px}
+.page-head{position:fixed;z-index:6;top:12px;left:228px;right:12px;min-height:48px;padding:7px 14px;align-items:center;margin:0;gap:8px}
+.page-head h1{font-size:max(11px, 1.1538rem);letter-spacing:0}.page-head p{display:none}
+.page-head .row{gap:6px}.theme-option{min-height:32px;padding:4px 10px}
+.section{scroll-margin-top:90px;margin-top:26px}.section:first-of-type{margin-top:0}
+.section>h3{font-size:max(11px, 1.5385rem);font-weight:600;letter-spacing:-.015em;color:var(--text)}
+h3,.table th{text-transform:none;letter-spacing:normal}
+.surface-2{background:var(--surface)}
+.list-row{padding:var(--row-pad) 12px var(--row-pad) 14px}.list-row+.list-row:before{left:14px}
+button:active{transform:scale(.94);filter:brightness(.9)}
+button,.nav a,.theme-option{transition:background .15s cubic-bezier(.22,1,.36,1),transform .15s cubic-bezier(.22,1,.36,1)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav a:active{transform:scale(.97)}
+.palette{position:fixed;inset:14% 0 auto;margin:0 auto;width:min(500px,92vw);padding:20px;border:0;color:var(--text);border-radius:20px}
+.palette input{font-size:max(11px, 1.2308rem);margin:12px 0}.command-list{display:grid;gap:4px}.command-list a{padding:10px;color:var(--text);text-decoration:none;border-radius:10px}.command-list a:hover{background:var(--select)}
+.toast{inset:auto 0 20px;margin:0 auto;transform:none;border:0;width:max-content;max-width:90vw}.toast button{margin-left:10px}
+html:has(#dlg:popover-open) #notice{display:none}
+@media(max-width:1000px){.page-head{position:sticky;top:12px;left:auto;right:auto;margin-bottom:24px}.page{padding-top:12px}.page-head .row{flex-wrap:wrap}}
+@media(max-width:760px){.app-shell{padding-left:0}.sidebar{position:relative;width:100%;padding:12px;min-height:0}.sidebar .brand{margin:0 8px 10px}.nav{flex-direction:row;flex-wrap:wrap}.nav a{min-height:44px}.page{padding:12px}.page-head{position:relative;top:auto}.table td,.table th{padding:9px}.section{scroll-margin-top:12px}}
+@media(pointer:coarse){button,.theme-option,.nav a{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Escala tipográfica independiente */
+html:has(#font-size option[value="11"]:checked){--base:11px}
+html:has(#font-size option[value="12"]:checked){--base:12px}
+html:has(#font-size option[value="13"]:checked){--base:13px}
+html:has(#font-size option[value="14"]:checked){--base:14px}
+html:has(#font-size option[value="15"]:checked){--base:15px}
+html:has(#font-size option[value="16"]:checked){--base:16px}
+html:has(#font-size option[value="17"]:checked){--base:17px}
+html:has(#font-size option[value="18"]:checked){--base:18px}
+html:has(#font-size option[value="19"]:checked){--base:19px}
+html:has(#font-size option[value="20"]:checked){--base:20px}
+html:has(#font-size option[value="16"]:checked,#font-size option[value="17"]:checked,#font-size option[value="18"]:checked,#font-size option[value="19"]:checked,#font-size option[value="20"]:checked) .page-head{position:sticky;top:12px;left:auto;right:auto;margin-bottom:24px}
+html:has(#font-size option[value="16"]:checked,#font-size option[value="17"]:checked,#font-size option[value="18"]:checked,#font-size option[value="19"]:checked,#font-size option[value="20"]:checked) .page{padding-top:12px}
+.sidebar .logo{flex:none}.nav-copy{overflow-wrap:anywhere}.chip,.badge{white-space:normal}.list-row{flex-wrap:wrap}.table{overflow-wrap:anywhere}.form-row{flex-wrap:wrap}.form-row select{max-width:100%}
+@media(max-width:760px){html:has(#font-size option[value="16"]:checked,#font-size option[value="17"]:checked,#font-size option[value="18"]:checked,#font-size option[value="19"]:checked,#font-size option[value="20"]:checked) .page-head{position:relative;top:auto}}
+
+</style>
+</head>
+<body>
+
+<!-- Tema (radios) -->
+<input class="theme-input" type="radio" name="theme" id="theme-light" checked>
+<input class="theme-input" type="radio" name="theme" id="theme-dark">
+
+<!-- Niveles de transparencia (radios) -->
+<input class="theme-input" type="radio" name="alpha" id="alpha-0">
+<input class="theme-input" type="radio" name="alpha" id="alpha-25">
+<input class="theme-input" type="radio" name="alpha" id="alpha-50" checked>
+<input class="theme-input" type="radio" name="alpha" id="alpha-75">
+<input class="theme-input" type="radio" name="alpha" id="alpha-100">
+
+<div class="app-shell">
+  <aside class="sidebar glass" aria-label="Navegación">
+    <div class="brand"><div class="logo">T</div><span>Tema</span></div>
+    <div class="nav-caption">Secciones</div>
+    <nav class="nav">
+      <a href="#superficies" class="active" aria-current="true"><span class="icon"><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5Z"/></svg></span><span class="nav-copy">Superficies<small>Tarjetas y capas</small></span></a>
+      <a href="#tipografia"><span class="icon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg></span><span class="nav-copy">Tipografía<small>Escala y énfasis</small></span></a>
+      <a href="#controles"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg></span><span class="nav-copy">Controles<small>Botones y campos</small></span></a>
+    </nav>
+    <div class="nav-caption" style="margin-top:auto">Sistema</div>
+    <nav class="nav">
+      <a href="#estados"><span class="icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><span class="nav-copy">Estados<small>Chips y avisos</small></span></a>
+    </nav>
+  </aside>
+
+  <main class="page">
+    <header class="page-head glass">
+      <div>
+        <h1>Liquid Glass</h1>
+        <p>Catálogo de componentes</p>
+      </div>
+
+      <div class="row">
+        <!-- Toggle claro/oscuro -->
+        <div class="segments" role="radiogroup" aria-label="Tema">
+          <label class="theme-option" for="theme-light">Claro</label>
+          <label class="theme-option" for="theme-dark">Oscuro</label>
+        </div>
+
+        <!-- Control de transparencia por niveles -->
+        <div class="segments" role="radiogroup" aria-label="Transparencia">
+          <label class="theme-option" for="alpha-0">Sólido</label>
+          <label class="theme-option" for="alpha-25">25%</label>
+          <label class="theme-option" for="alpha-50">50%</label>
+          <label class="theme-option" for="alpha-75">75%</label>
+          <label class="theme-option" for="alpha-100">Máx.</label>
+        </div>
+      </div>
+    </header>
+
+    <section id="superficies" class="section">
+      <h3>Superficies de contenido</h3>
+      <div class="grid-3">
+        <div class="surface"><h2>Tarjeta base</h2><p>Fondo de superficie con radio y padding estándar.</p></div>
+        <div class="surface-2"><h2>Superficie 2</h2><p>Variante para agrupar contenido secundario.</p></div>
+        <div class="surface"><h2>Contenido elevado</h2><p>Las tarjetas permanecen opacas independientemente del material funcional.</p></div>
+      </div>
+    </section>
+
+    <section id="tipografia" class="section">
+      <h3>Tipografía</h3>
+      <div class="surface stack">
+        <h1>Encabezado 1</h1>
+        <h2>Encabezado 2</h2>
+        <h3>Encabezado 3</h3>
+        <p>Párrafo de ejemplo con <span class="muted">texto secundario</span> y <span class="small">texto pequeño</span>.</p>
+        <p class="mono">mono · 0123456789</p>
+      </div>
+    </section>
+
+    <section id="controles" class="section">
+      <h3>Controles</h3>
+      <div class="surface stack">
+        <div class="row">
+          <button class="primary">Primario</button>
+          <button>Secundario</button>
+          <button class="ghost">Fantasma</button>
+          <button class="subtle">Sutil</button>
+          <button class="link">Enlace</button>
+          <button class="danger">Acción irreversible (extensión)</button>
+          <button disabled>Deshabilitado</button>
+        </div>
+        <div class="row">
+          <span class="chip">Neutro</span>
+          <span class="chip ok"><span class="dot"></span>Correcto</span>
+          <span class="chip warn"><span class="dot"></span>Atención</span>
+          <span class="chip err"><span class="dot"></span>Error</span>
+          <span class="badge">3</span>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px">
+        <div class="surface stack">
+          <div class="field">
+            <label for="f1">Campo de texto</label>
+            <input id="f1" placeholder="Escribe algo…">
+            <span class="hint">Ayuda contextual del campo.</span>
+          </div>
+          <div class="field">
+            <label for="f2">Selector</label>
+            <select id="f2"><option>Opción A</option><option>Opción B</option></select>
+          </div>
+          <div class="field">
+            <label for="f3">Área de texto</label>
+            <textarea id="f3" placeholder="Contenido…"></textarea>
+          </div>
+        </div>
+
+        <div class="surface">
+          <h2>Configuración visual</h2>
+<div class="form-row"><label for="font-size">Tamaño de fuente</label><select id="font-size" name="font-size"><option value="11">11 px</option><option value="12">12 px</option><option value="13" selected>13 px</option><option value="14">14 px</option><option value="15">15 px</option><option value="16">16 px</option><option value="17">17 px</option><option value="18">18 px</option><option value="19">19 px</option><option value="20">20 px</option></select></div>
+          <div class="form-row"><label for="r1">Densidad</label><select id="r1"><option value="comfortable">Cómoda</option><option value="compact">Compacta</option></select></div>
+          <div class="form-row"><label for="r2">Esquinas</label><select id="r2"><option value="rounded">Redondeadas</option><option value="square">Rectas</option></select></div>
+          <div class="form-row"><label for="r3">Acento</label><select id="r3"><option value="blue">Azul</option><option value="green">Verde</option><option value="orange">Naranja</option><option value="pink">Rosa</option><option value="purple">Violeta</option></select></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h3>Listas y tabla</h3>
+      <div class="grid-2">
+        <div class="list">
+          <div class="list-head"><h2>Lista</h2><span class="small muted">3 elementos</span></div>
+          <div class="list-row">
+            <div class="thumb"><span class="icon"><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5Z"/></svg></span></div>
+            <div class="copy"><div class="name">Elemento uno</div><div class="detail">Descripción secundaria</div></div>
+            <span class="chip ok">Activo</span>
+          </div>
+          <div class="list-row">
+            <div class="thumb"><span class="icon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg></span></div>
+            <div class="copy"><div class="name">Elemento dos</div><div class="detail">Descripción secundaria</div></div>
+            <span class="chip warn">Pendiente</span>
+          </div>
+          <div class="list-row">
+            <div class="thumb"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></span></div>
+            <div class="copy"><div class="name">Elemento tres</div><div class="detail">Descripción secundaria</div></div>
+            <span class="chip err">Error</span>
+          </div>
+        </div>
+
+        <table class="table">
+          <thead><tr><th>Nombre</th><th class="num">Valor</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>Alfa</td><td class="num">1.250</td><td><span class="chip ok">OK</span></td></tr>
+            <tr><td>Beta</td><td class="num">3.400</td><td><span class="chip warn">Revisar</span></td></tr>
+            <tr><td>Gamma</td><td class="num">980</td><td><span class="chip err">Fallo</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="estados" class="section">
+      <h3>Estados y avisos</h3>
+      <div class="grid-3">
+        <div class="surface-2"><h2>Vacío</h2><div class="empty"><span class="icon"><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5Z"/></svg></span>No hay contenido.</div></div>
+        <div class="surface-2"><h2>Correcto</h2><p><span class="chip ok"><span class="dot"></span>Operación completada</span></p></div>
+        <div class="surface-2"><h2>Atención</h2><p><span class="chip warn"><span class="dot"></span>Requiere revisión</span></p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h3>Componentes flotantes</h3>
+      <div class="row"><button type="button" popovertarget="dlg">Abrir paleta</button> <button type="button" popovertarget="notice">Mostrar aviso</button></div>
+      <div id="dlg" class="palette glass" popover>
+        <h2>Paleta de comandos</h2>
+        <input aria-label="Buscar comando" placeholder="Buscar una acción…"><div class="surface command-list"><a href="#superficies">Explorar superficies</a><a href="#controles">Explorar controles</a><a href="#estados">Consultar estados</a></div>
+        <div class="dialog-actions">
+          <button popovertarget="dlg" popovertargetaction="hide">Cerrar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+
+<div id="notice" class="toast glass" popover>Vista de aviso <button popovertarget="notice" popovertargetaction="hide">Cerrar</button></div>
+</body>
+</html>

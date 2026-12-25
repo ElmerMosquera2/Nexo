@@ -1,13 +1,12 @@
 ---
-tipo: "adr"
-id: "adr-1"
-version: 0.1
-dominio: "dominio-1"
-descripcion: "Persistencia y control de escritura de operaciones | SQLite en archivo único con cola de escritura"
-fecha: "2026-12-17"
-estado: "cerrada"
+tipo: adr
+id: adr-1
+version: 0.2
+framer: framer-1
+descripcion: Persistencia y control de escritura de operaciones | SQLite en archivo único con cola de escritura
+fecha: 2026-12-17
+estado: cerrada
 ---
-
 # ADR-1: Persistencia y control de escritura de operaciones
 
 ## Contexto
@@ -38,5 +37,3 @@ estado: "cerrada"
 ## Alternativas consideradas
 
 - **Múltiples archivos planos (CSV/TOML/JSON) como almacenamiento operativo:** Descartada para la operación diaria por carecer de transacciones atómicas nativas y control de integridad referencial.
-
-

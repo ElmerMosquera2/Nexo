@@ -1,31 +1,86 @@
 ---
 tipo: dominio
 id: dominio-2
-version: 0.1
-descripcion: Delimita la extensión e integración de capacidades funcionales de Nexo.
+version: 0.2
+descripcion: Delimita la configuración visual y estructural del espacio de trabajo.
 estado: delimitacion
 ---
 
 ## Reglas y restricciones
 
-- La incorporación de nuevas capacidades debe admitir mecanismos de extensión sobre la base funcional del producto.
+### Modelo de configuración
 
-- Las extensiones podrán incorporar capacidades propias o ampliar  las existentes, respetando los principios de funcionamiento y los dominios vigentes.
+- La configuración se organiza en tres ámbitos independientes: tema, layout y espacio de trabajo.
 
-- La interacción de las extensiones con las capacidades y los recursos compartidos del producto se realizará mediante  mecanismos de integración definidos por Nexo.
+- El producto debe disponer de una configuración predeterminada y permitir su restauración.
 
-- La incorporación de extensiones no requiere ampliar el propósito vigente del producto.
+- La personalización se realiza sobre las propiedades y componentes dispuestos por el producto, sin requerir modificaciones de su código fuente.
 
-- La base funcional debe poder evolucionar sin exigir dependencias innecesarias entre extensiones.
+- La configuración no modifica las reglas de funcionamiento del negocio.
+
+
+### Tema
+
+La personalización visual comprende:
+
+- Colores, acentos y estados visuales.
+
+- Familias, tamaños y pesos tipográficos.
+
+- Formas, radios y espaciado.
+
+- Materiales, transparencias y sombras.
+
+- Efectos visuales y movimiento.
+
+
+Los componentes visuales deben adaptarse al tema activo mediante propiedades visuales compartidas.
+
+### Layout
+
+La personalización estructural comprende:
+
+- Posición y distribución de componentes.
+
+- Dimensiones y proporciones.
+
+- Visibilidad de componentes.
+
+- Organización de paneles y áreas de trabajo.
+
+
+La reorganización debe preservar el acceso a las capacidades necesarias para realizar las operaciones disponibles.
+
+### Espacio de trabajo
+
+La configuración funcional del espacio de trabajo comprende:
+
+- Organización de los módulos disponibles.
+
+- Disposición de accesos y herramientas.
+
+- Incorporación de capacidades proporcionadas por extensiones.
+
+- Selección de los componentes que conforman cada espacio de operación.
+
+
+La organización del espacio de trabajo no modifica la disponibilidad funcional ni los permisos de operación establecidos por el sistema.
 
 ## Qué es
 
-Delimita las condiciones bajo las cuales se incorporan y amplían capacidades funcionales sobre la base del producto.
+Delimita el modelo mediante el cual puede personalizarse la interfaz del producto:
 
-La extensibilidad forma parte de la concepción inicial de Nexo, aunque sus mecanismos de integración puedan materializarse progresivamente conforme a las necesidades del desarrollo.
+- **Tema:** determina cómo se representan los componentes.
+
+- **Layout:** determina cómo se distribuyen los componentes.
+
+- **Espacio de trabajo:** determina qué capacidades y componentes conforman el entorno de operación.
+
+
+La materialización de estos ámbitos puede realizarse progresivamente.
 
 ## Qué no cubre
 
-No determina la arquitectura del sistema de extensiones, sus tecnologías, lenguajes de implementación, mecanismos de distribución, carga, ejecución o almacenamiento.
+No determina estilos visuales, tecnologías, formatos de configuración, mecanismos de composición ni herramientas de edición.
 
-Tampoco determina qué capacidades forman parte del núcleo y cuáles se materializan mediante extensiones.
+Tampoco establece las propiedades configurables de cada componente particular. Estas se delimitan durante su materialización.

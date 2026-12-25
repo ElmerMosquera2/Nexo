@@ -1,14 +1,15 @@
 ---
-tipo: dominio
-id: dominio-1
-version: 0.4
-descripcion: Sistema visual y especificaciones de diseño (Liquid Glass)
-estado: delimitacion
+tipo: andamio
+id: andamio-1
+descripcion: Sistema visual del tema Liquid Glass
+version: 0.1
 ---
 
 # Sistema visual — Liquid Glass
 
 Guía conceptual de diseño basada en el estilo Liquid Glass (principios inspirados en las Human Interface Guidelines de Apple). Describe el aspecto visual, el material, la tipografía, la forma y el comportamiento de los componentes para que cualquier producto pueda aplicar el sistema sin depender de una tecnología concreta.
+
+[VER PROTOTIPO VISUAL](./artefactos/prototipo-thema.html)
 
 ## 1. Principios
 
