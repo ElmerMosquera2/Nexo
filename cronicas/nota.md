@@ -1,0 +1,9 @@
+Las crónicas son bitácoras en las que se narra la exploración laberíntica del proceso creativo y operativo. Cada entrada recoge el estado de una jornada, cuando algunas decisiones ya se han tomado y otras apenas empiezan a plantearse. A lo largo de varias entradas, una misma idea puede aparecer primero como una posibilidad, luego como una solución en prueba y finalmente como un camino que se decidió abandonar.
+
+Durante la proyección de un producto, las crónicas conservan la sucesión de esos ensayos, incluidos los errores de apreciación, los cambios de rumbo y las tareas que perdieron sentido a medida que avanzó el trabajo. Lo que al cierre de una jornada parecía resuelto puede volver a quedar abierto en la siguiente. Ambas apreciaciones tienen su lugar en la bitácora, cada una en el momento en que se escribió.
+
+La entrega de un producto responde a un criterio distinto. Se presenta la versión más reciente, con los resultados alcanzados y las limitaciones que aún afectan a su uso. Del trabajo de varias jornadas puede quedar una sola decisión de diseño en esa versión. El relato de las pruebas y los errores que la precedieron queda en las crónicas, sin incorporarse de forma automática a la entrega.
+
+Las crónicas pertenecen a quien las escribe y forman parte de su archivo personal. Se mantienen en local, fuera del control de versiones del repositorio. Su carácter privado se conserva tanto durante el desarrollo como después de publicar el producto.
+
+Esta nota es el único archivo de la carpeta de crónicas que se publica por defecto en el repositorio. La publicación de una crónica es una decisión independiente de la entrega a la que se refiere. El propietario del repositorio puede elegir compartir sus propias bitácoras, completas o en fragmentos, en el momento que considere oportuno. Esa elección alcanza únicamente a los textos seleccionados y mantiene en privado el resto del archivo.

@@ -44,4 +44,5 @@ impresiones/
 Thumbs.db
 
 # Crónicas personales
-/cronicas/
+/cronicas/*
+!/cronicas/nota.md
