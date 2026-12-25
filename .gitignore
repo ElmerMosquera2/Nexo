@@ -42,3 +42,6 @@ impresiones/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Crónicas personales
+/cronicas/
