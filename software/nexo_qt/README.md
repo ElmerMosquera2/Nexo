@@ -1,6 +1,6 @@
 # Nexo · Qt
 
-Se necesita CMake, Qt 6.10 o posterior con Quick, Quick Controls, Quick Effects y Sql, y el controlador QSQLITE. Desde este directorio, en Linux con un generador de configuración única, ejecuta
+Se necesita CMake, Qt 6.10 o posterior con Quick, Quick Controls, Quick Effects, Sql y PrintSupport, y el controlador QSQLITE. Desde este directorio, en Linux con un generador de configuración única, ejecuta
 
 ```sh
 cmake -S . -B build/local
@@ -28,3 +28,14 @@ El archivo operativo es `nexo.sqlite` en `QStandardPaths::AppDataLocation`. En L
 - `ui/` contiene los controles comunes. `ventas/`, `inventario/` y `espacio/` contienen las vistas. CMake agrupa los componentes en un módulo QML con nombres únicos.
 - `pos/Store.cpp` mantiene la conexión y encola las operaciones en el hilo de Qt. `pos/Inventory.cpp` y `pos/Sales.cpp` aplican los cambios de cada dominio dentro de la transacción.
 - `tests/check.cpp` ejercita la interfaz y los datos con una base temporal. En Linux se pueden guardar capturas de las seis pantallas ejecutando `QT_QPA_PLATFORM=offscreen ./build/local/check_pos /tmp/nexo-`.
+
+## Impresión de tickets
+
+En Gestión de extensiones elige el formato y pulsa **Autorizar y activar** para permitir la lectura del ticket y el uso de la impresora. En Ventas → Consultar abre una venta, devolución o cambio y pulsa **Imprimir**. Selecciona una impresora compatible en el diálogo del sistema. Desactivar la extensión oculta el botón y conserva el formato.
+
+- Térmica de 58 y 80 mm usa líneas compactas y una longitud calculada según el contenido. El controlador debe admitir tamaños personalizados.
+- Media A4 usa papel A5 vertical (148 × 210 mm). A4 usa la hoja completa (210 × 297 mm). Ambos formatos muestran una tabla.
+
+El manifiesto integrado en `extensiones/impresion/extension.json` declara el botón, la acción, los permisos y las cuatro plantillas. Cada plantilla indica el papel, el margen en milímetros, la fuente en puntos y la distribución del detalle. Los cambios al recurso requieren recompilar. Esta primera implementación valida el contrato específico de impresión. La autorización se guarda con QSettings para el usuario del sistema.
+
+La prueba `check_pos` utiliza una base temporal. Si recibe un prefijo para capturas también guarda ejemplos PDF de los cuatro formatos para ventas, devoluciones y cambios.

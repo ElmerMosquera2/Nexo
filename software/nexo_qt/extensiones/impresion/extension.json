@@ -1,0 +1,30 @@
+{
+    "id": "nexo.impresion",
+    "nombre": "Impresión de tickets",
+    "autor": "Nexo",
+    "descripcion": "Imprime la operación seleccionada en el historial.",
+    "version": "1.0.0",
+    "compatibilidad": { "contrato": "1.0" },
+    "permisos": ["ticket.leer", "impresora.usar"],
+    "contribuciones": [
+        {"tipo":"boton", "destino":"ventas.ticket.acciones", "texto":"Imprimir", "accion":"imprimir"}
+    ],
+    "acciones": {
+        "imprimir": {
+            "operacion":"impresion.imprimir",
+            "parametros":{"ticket":{"contexto":"ticket"}, "formato":{"preferencia":"formato"}}
+        }
+    },
+    "configuracion": {
+        "formato": {
+            "tipo":"selector", "inicial":"A4",
+            "opciones":["Térmica 58 mm", "Térmica 80 mm", "Media A4 (A5)", "A4"]
+        }
+    },
+    "plantillas": {
+        "Térmica 58 mm": {"papel":"58", "margen":4, "fuente":8, "detalle":"compacto"},
+        "Térmica 80 mm": {"papel":"80", "margen":5, "fuente":10, "detalle":"compacto"},
+        "Media A4 (A5)": {"papel":"A5", "margen":10, "fuente":10, "detalle":"tabla"},
+        "A4": {"papel":"A4", "margen":16, "fuente":12, "detalle":"tabla"}
+    }
+}

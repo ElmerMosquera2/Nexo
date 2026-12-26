@@ -1,5 +1,8 @@
+#include "../extensiones/Printing.h"
 #include "../pos/Store.h"
-#include <QGuiApplication>
+#include <QApplication>
+#include <QPrinterInfo>
+#include <QFileInfo>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
@@ -34,10 +37,12 @@ int main(int argc,char **argv) {
     QTemporaryDir temp;
     check(temp.isValid(),"Directorio temporal");
     qputenv("XDG_CONFIG_HOME",temp.path().toUtf8());
-    QGuiApplication app(argc,argv);
+    QApplication app(argc,argv);
     app.setOrganizationName("NexoTest");
     Store store(temp.filePath("test.sqlite"));
+    Printing printing;
     QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty("printing", &printing);
     engine.rootContext()->setContextProperty("pos",&store);
     engine.load(QUrl("qrc:/qt/qml/nexo/Main.qml"));
     check(!engine.rootObjects().isEmpty(),"Carga de la interfaz");
@@ -99,6 +104,28 @@ int main(int argc,char **argv) {
         app.processEvents();
         app.processEvents();
     };
+    check(!printing.enabled() && !Printing(":/missing").enabled(),"Sin permisos o manifiesto");
+    click("Autorizar y activar");
+    if (QPrinterInfo::availablePrinterNames().isEmpty())
+        check(printing.print({},{}).contains("No hay impresoras"),"Impresora ausente");
+    const QStringList formats{"Térmica 58 mm","Térmica 80 mm","Media A4 (A5)","A4"};
+    for (const auto &format : formats) {
+        click(format);
+        check(Printing().format()==format,"Persistir formato");
+        for (const auto &value : store.operations()) {
+            const auto op = value.toMap();
+            if (op["id"].toInt()!=2) continue;
+            QPrinter printer;
+            printer.setOutputFormat(QPrinter::PdfFormat);
+            const auto file = (argc>1 ? QString::fromLocal8Bit(argv[1]) : temp.path()+"/")
+                              + format + "-" + op["kind"].toString() + ".pdf";
+            printer.setOutputFileName(file);
+            const auto error = printing.render(printer,op,store.lines(2));
+            check(error.isEmpty() && QFileInfo(file).size()>500,"PDF "+format+" "+error);
+            const auto mm = printer.pageLayout().fullRect(QPageLayout::Millimeter);
+            check(qAbs(mm.width()-QList<int>{58,80,148,210}.at(formats.indexOf(format)))<1,"Ancho del papel");
+        }
+    }
     window->setProperty("page",0);
     auto fill=[&](QString name,QString value) {
         auto field=findItem(window->contentItem(),name,true);
@@ -116,6 +143,9 @@ int main(int argc,char **argv) {
     const QString search="ID del ticket, producto vendido o devuelto";
     fill(search,"#3");
     click("Venta · #3 · Café");
+    check(findItem(window->contentItem(),"Imprimir"),"Botón de impresión");
+    printing.setEnabled(false);
+    check(!findItem(window->contentItem(),"Imprimir") && !printing.print({},{}).isEmpty(),"Revocar impresión");
     if(argc>1) window->grabWindow().save(QString::fromLocal8Bit(argv[1])+"lines.png");
     click("Café");
     click("Devolución");

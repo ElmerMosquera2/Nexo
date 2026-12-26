@@ -50,6 +50,7 @@ ColumnLayout {
             status: win.money(modelData.total)
             rowAction: width >= 560 ? "Detalle" : ""
             onClicked: {
+                printError.text = "";
                 history.operation = modelData;
                 history.refresh();
                 win.dismissNotice();
@@ -99,6 +100,11 @@ ColumnLayout {
                     font.pixelSize: 23
                 }
                 ActionButton {
+                    visible: printing.enabled
+                    text: printing.button
+                    onClicked: printError.text = printing.print(history.operation, history.lines)
+                }
+                ActionButton {
                     text: "Cerrar"
                     onClicked: detailPanel.close()
                 }
@@ -107,6 +113,12 @@ ColumnLayout {
                 Layout.fillWidth: true
                 muted: true
                 text: (history.operation.time || "") + (history.sale ? " · " + history.operation.state : "")
+            }
+            Caption {
+                id: printError
+                visible: text.length > 0
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
             }
             Cells {
                 Layout.fillWidth: true

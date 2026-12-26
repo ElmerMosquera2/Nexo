@@ -4,7 +4,7 @@ project(nexo VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick Sql)
+find_package(Qt6 REQUIRED COMPONENTS Quick Sql PrintSupport)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -75,4 +75,14 @@ if(BUILD_TESTING)
     qt_add_resources(check_pos screens_test PREFIX "/qt/qml/nexo" FILES Main.qml ${screens})
     add_test(NAME operations COMMAND check_pos)
     set_tests_properties(operations PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1")
+endif()
+
+function(add_printing target)
+    target_sources(${target} PRIVATE extensiones/Printing.cpp extensiones/Printing.h)
+    target_link_libraries(${target} PRIVATE Qt6::PrintSupport)
+    qt_add_resources(${target} printing_manifest PREFIX "/" FILES extensiones/impresion/extension.json)
+endfunction()
+add_printing(appnexo)
+if(BUILD_TESTING)
+    add_printing(check_pos)
 endif()

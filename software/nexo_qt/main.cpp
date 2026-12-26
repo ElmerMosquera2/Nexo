@@ -1,13 +1,14 @@
+#include "extensiones/Printing.h"
 #include "pos/Store.h"
 #include <QQmlContext>
 #include <QDir>
 #include <QStandardPaths>
-#include <QGuiApplication>
+#include <QApplication>
 #include <QQmlApplicationEngine>
 
 int main(int argc, char *argv[])
 {
-    QGuiApplication app(argc, argv);
+    QApplication app(argc, argv);
 
     QCoreApplication::setOrganizationName("Nexo");
     QCoreApplication::setApplicationName("Nexo");
@@ -15,7 +16,9 @@ int main(int argc, char *argv[])
     QDir().mkpath(path);
     try {
         Store store(path + "/nexo.sqlite");
+        Printing printing;
         QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("printing", &printing);
         engine.rootContext()->setContextProperty("pos", &store);
         QObject::connect(
             &engine,
@@ -25,7 +28,7 @@ int main(int argc, char *argv[])
             Qt::QueuedConnection);
         engine.loadFromModule("nexo", "Main");
 
-        return QGuiApplication::exec();
+        return QApplication::exec();
     } catch (const QString &error) {
         qCritical() << error;
         return 1;
