@@ -15,8 +15,7 @@ flowchart TD
         direction TB
         B --> C[Ventas]
         B --> D[Inventario]
-        B --> E[Consulta de registros]
-        B --> F[Verificación operativa]
+        B --> E[Registros]
         B --> G[Notificaciones]
         B --> H[Configuración]
         B --> I[Gestión de extensiones]
