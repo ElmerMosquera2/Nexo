@@ -12,24 +12,33 @@ estado: exploracion
 
 ```mermaid
 flowchart TD
-    A([Ventas]) 
-    A --> B[venta]
-    A --> C[Consultar]
+    A([Ventas])
+    A --> B[Realizar venta]
+    A --> C[Consultar operaciones]
+    A --> L[Cambio o devolución]
 
     B --> D[Componer venta]
     D -->|Cobrar| E[Procesar pago]
     D -->|Cancelar| F[Cancelar venta]
-    E --> G[Imprimir/No imprimir] 
-    G --> H[Finalizar venta]
+    E --> H[Finalizar venta]
+    H --> G{¿Imprimir?}
+    G -->|Sí| P[Imprimir comprobante]
+    G -->|No| Q([Fin])
+    P --> Q
 
-    C --> I[Seleccionar venta/devolucion/cambio]
+    C --> U[Buscar operación]
+    U --> I[Seleccionar operación]
     I --> J{Operación}
-    J --> K[imprimir]
+    J --> K[Imprimir comprobante]
     J --> M[Consultar detalle]
-    
-    A --> L[Cambio o Devolucion]
+
     L --> N[Buscar venta]
+    N --> O[Seleccionar venta]
+    O --> R{Operación}
+    R --> S[Realizar cambio]
+    R --> T[Realizar devolución]
 ```
+
 
 ## Flujos operativos
 

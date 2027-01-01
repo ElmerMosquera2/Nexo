@@ -27,16 +27,18 @@ Glass {
             Layout.fillWidth: true
         }
         Rectangle {
+            id: tabStrip
+            readonly property Item activeTab: tabRepeater.count > bar.current ? tabRepeater.itemAt(bar.current) : null
             visible: bar.tabs.length > 0
             radius: 18
             color: win.fill
             implicitHeight: bar.tabHeight + 4
-            implicitWidth: bar.tabs.length * bar.tabWidth + 4
+            implicitWidth: tabRow.implicitWidth + 4
             Rectangle {
-                x: 2 + bar.tabWidth * bar.current
+                x: 2 + (tabStrip.activeTab ? tabStrip.activeTab.x : 0)
                 y: 2
                 height: bar.tabHeight
-                width: bar.tabWidth
+                width: tabStrip.activeTab ? tabStrip.activeTab.width : 0
                 radius: 16
                 color: win.card
                 Behavior on x {
@@ -46,14 +48,22 @@ Glass {
                         easing.type: Easing.OutCubic
                     }
                 }
+                Behavior on width {
+                    enabled: !prefs.reduceMotion
+                    NumberAnimation {
+                        duration: 300
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
             Row {
+                id: tabRow
                 x: 2
                 y: 2
                 Repeater {
+                    id: tabRepeater
                     model: bar.tabs
                     ActionButton {
-                        width: bar.tabWidth
                         height: bar.tabHeight
                         text: modelData
                         background: Rectangle {
@@ -65,11 +75,11 @@ Glass {
                         onClicked: bar.current = index
                         Keys.onLeftPressed: if (index > 0) {
                             bar.current--;
-                            parent.children[bar.current].forceActiveFocus();
+                            tabRepeater.itemAt(bar.current).forceActiveFocus();
                         }
                         Keys.onRightPressed: if (index + 1 < bar.tabs.length) {
                             bar.current++;
-                            parent.children[bar.current].forceActiveFocus();
+                            tabRepeater.itemAt(bar.current).forceActiveFocus();
                         }
                     }
                 }

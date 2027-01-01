@@ -5,6 +5,7 @@ import QtQuick.Controls.Basic
 
 ColumnLayout {
     id: history
+    property bool manageReversals: false
     spacing: 12
     readonly property var operations: pos.operations
     property var operation: ({})
@@ -36,19 +37,19 @@ ColumnLayout {
     Field {
         id: query
         Layout.fillWidth: true
-        placeholderText: "ID del ticket, producto vendido o devuelto"
+        placeholderText: history.manageReversals ? "ID del ticket o producto vendido" : "ID del ticket, producto vendido o devuelto"
     }
     GroupList {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        emptyText: query.text.trim() ? "Sin coincidencias" : "Sin operaciones registradas"
-        model: history.operations.filter(item => history.matches(item, query.text))
+        emptyText: query.text.trim() ? "Sin coincidencias" : (history.manageReversals ? "Sin ventas finalizadas" : "Sin operaciones registradas")
+        model: history.operations.filter(item => (!history.manageReversals || (item.kind === "Venta" && item.state === "Finalizada")) && history.matches(item, query.text))
         delegate: Entry {
             required property var modelData
             text: modelData.kind + " · #" + modelData.id + " · " + modelData.names
             detail: modelData.time + (modelData.state ? " · " + modelData.state : "")
             status: win.money(modelData.total)
-            rowAction: width >= 560 ? "Detalle" : ""
+            rowAction: width >= 560 ? (history.manageReversals ? "Gestionar" : "Detalle") : ""
             onClicked: {
                 printError.text = "";
                 history.operation = modelData;
@@ -74,7 +75,7 @@ ColumnLayout {
                 font.weight: columnsRow.heading ? Font.DemiBold : Font.Normal
                 muted: columnsRow.heading
                 Layout.fillWidth: true
-                Layout.preferredWidth: 1000 * ([0.30, 0.13, 0.19, 0.20, 0.18])[index]
+                Layout.preferredWidth: 1000 * ((columnsRow.values.length === 5 ? [0.30, 0.13, 0.19, 0.20, 0.18] : [0.42, 0.15, 0.21, 0.22]))[index]
                 horizontalAlignment: index === columnsRow.values.length - 1 ? Text.AlignRight : Text.AlignLeft
                 ToolTip.visible: truncated && hover.hovered
                 ToolTip.text: text
@@ -100,7 +101,7 @@ ColumnLayout {
                     font.pixelSize: 23
                 }
                 ActionButton {
-                    visible: printing.enabled
+                    visible: !history.manageReversals && printing.enabled
                     text: printing.button
                     onClicked: printError.text = printing.print(history.operation, history.lines)
                 }
@@ -125,7 +126,7 @@ ColumnLayout {
                 Layout.leftMargin: 17
                 Layout.rightMargin: 17
                 heading: true
-                values: ["Producto", "Cantidad", "Precio unit.", "Importe", "Acción"]
+                values: history.manageReversals ? ["Producto", "Cantidad", "Precio unit.", "Importe", "Acción"] : ["Producto", "Cantidad", "Precio unit.", "Importe"]
             }
             GroupList {
                 Layout.fillWidth: true
@@ -140,7 +141,7 @@ ColumnLayout {
                     height: 54
                     horizontalPadding: 12
                     text: modelData.name
-                    enabled: !incoming && history.operation.state !== "Cancelada" && modelData.qty > modelData.returned
+                    enabled: history.manageReversals && !incoming && history.operation.state !== "Cancelada" && modelData.qty > modelData.returned
                     Accessible.name: cells.values.join(", ")
                     Keys.onReturnPressed: click()
                     background: Rectangle {
@@ -157,7 +158,7 @@ ColumnLayout {
                     }
                     contentItem: Cells {
                         id: cells
-                        values: [row.modelData.name, String(row.units), win.money(row.modelData.price), win.money(row.modelData.price * row.units * (row.incoming ? -1 : 1)), row.enabled ? "Gestionar" : "—"]
+                        values: history.manageReversals ? [row.modelData.name, String(row.units), win.money(row.modelData.price), win.money(row.modelData.price * row.units * (row.incoming ? -1 : 1)), row.enabled ? "Gestionar" : "—"] : [row.modelData.name, String(row.units), win.money(row.modelData.price), win.money(row.modelData.price * row.units * (row.incoming ? -1 : 1))]
                     }
                     onClicked: {
                         reversal.line = modelData;
