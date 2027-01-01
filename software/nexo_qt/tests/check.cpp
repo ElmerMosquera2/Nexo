@@ -86,7 +86,7 @@ int main(int argc,char **argv) {
     send("Modificar",{{"id",2},{"name","Pan"},{"code","P"},{"price",1500}});
     check(store.lines(2).last().toMap()["price"]==1200,"Precio histórico");
     window->resize(780,540);
-    const QStringList menu{"Ventas","Inventario","Registros","Notificaciones","Configuración","Gestión de extensiones"};
+    const QStringList menu{"Ventas","Inventario","Registros","Gestión de extensiones","Configuración","Notificaciones"};
     auto items=window->property("menuItems").value<QJSValue>().toVariant().toList();
     check(items.size()==menu.size(),"Cantidad de módulos");
     for(int i=0;i<menu.size();++i) {
@@ -105,6 +105,7 @@ int main(int argc,char **argv) {
         app.processEvents();
     };
     check(!printing.enabled() && !Printing(":/missing").enabled(),"Sin permisos o manifiesto");
+    window->setProperty("page",3);
     click("Autorizar y activar");
     if (QPrinterInfo::availablePrinterNames().isEmpty())
         check(printing.print({},{}).contains("No hay impresoras"),"Impresora ausente");
@@ -311,7 +312,7 @@ int main(int argc,char **argv) {
     choose("fontScale",0);
     check(window->property("scaledSize").toInt()==20,"Fuente mínima");
     check(window->property("card").value<QColor>()==QColor("#ffffff"),"Modo claro");
-    window->setProperty("page",3);
+    window->setProperty("page",5);
     click("Marcar como leídas");
     check(window->property("unread").toInt()==0,"Lectura");
 }

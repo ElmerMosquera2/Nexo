@@ -48,7 +48,7 @@ ApplicationWindow {
     palette.text: ink
     palette.buttonText: ink
     palette.highlight: accent
-    readonly property var menuItems: [["Ventas", "Caja e historial", "▱"], ["Inventario", "Productos y existencias", "◇"], ["Registros", "Actividad comercial", "≡"], ["Notificaciones", "Actividad reciente", "◉"], ["Configuración", "Espacio de trabajo", "⚙"], ["Gestión de extensiones", "Capacidades integradas", "⊞"]]
+    readonly property var menuItems: [["Ventas", "Caja e historial", "▱"], ["Inventario", "Productos y existencias", "◇"], ["Registros", "Actividad comercial", "≡"], ["Notificaciones", "Actividad reciente", "◉"], ["Gestión de extensiones", "Capacidades integradas", "⊞"], ["Configuración", "Espacio de trabajo", "⚙"]]
     property int page: 0
     Component.onCompleted: {
         if (prefs.zoomIndex < 0) {
@@ -258,10 +258,10 @@ ApplicationWindow {
             Activity {
                 notifications: true
             }
-            Preferences {}
             Activity {
                 extensions: true
             }
+            Preferences {}
         }
     }
     Glass {

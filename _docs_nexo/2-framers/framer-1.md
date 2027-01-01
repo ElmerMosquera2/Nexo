@@ -1,8 +1,8 @@
 ---
 tipo: framer
 id: framer-1
-version: 0.1
-descripcion: "Exploración de los flujos operativos de ventas."
+version: 0.2
+descripcion: Exploración de los flujos operativos de ventas.
 estado: exploracion
 ---
 
@@ -12,19 +12,23 @@ estado: exploracion
 
 ```mermaid
 flowchart TD
-    A([Ventas]) --> B[Realizar venta]
-    A --> C[Consultar ventas]
+    A([Ventas]) 
+    A --> B[venta]
+    A --> C[Consultar]
 
     B --> D[Componer venta]
-    D -->|Cobrar| F[Procesar pago]
-    D -->|Cancelar| G[Cancelar venta]
-    F --> H[Finalizar venta]
+    D -->|Cobrar| E[Procesar pago]
+    D -->|Cancelar| F[Cancelar venta]
+    E --> G[Imprimir/No imprimir] 
+    G --> H[Finalizar venta]
 
-    C --> I[Seleccionar venta]
+    C --> I[Seleccionar venta/devolucion/cambio]
     I --> J{Operación}
-    J --> K[Realizar devolución]
-    J --> L[Realizar cambio]
+    J --> K[imprimir]
     J --> M[Consultar detalle]
+    
+    A --> L[Cambio o Devolucion]
+    L --> N[Buscar venta]
 ```
 
 ## Flujos operativos
@@ -57,6 +61,12 @@ end
 
 alt Cobrar
     Operador -> Ventas: Procesar pago
+     
+	opt Imprimir comprobante
+        Operador -> Ventas: Solicitar impresión
+    end
+
+    
     Ventas --> Operador: Venta finalizada
 else Cancelar
     Operador -> Ventas: Cancelar venta
@@ -65,7 +75,8 @@ end
 @enduml
 ```
 
-
-### Consultar ventas
+### Consultar
 
 Diagrama omitido preliminarmente al tratarse de una consulta estándar de flujo lineal. Pendiente de exploración para validar si existen excepciones, restricciones o reglas de negocio que ameriten su modelado.
+
+### Consultar
